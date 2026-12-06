@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <circle cx="400" cy="306" r="224" fill="url(#plateGrad)" stroke="#E3DBD0" stroke-width="5"/>
+    <circle cx="400" cy="306" r="190" fill="#F2EBE0" stroke="#E6DDD1" stroke-width="3"/>
+  </g>
+
+  <ellipse cx="400" cy="312" rx="164" ry="120" fill="#DE5638" opacity="0.86"/>
+  <ellipse cx="396" cy="308" rx="132" ry="92" fill="#EC6E4B" opacity="0.65"/>
+  <!-- Tomato wedges -->
+  <g fill="#C92E22" stroke="#9B1F16" stroke-width="2">
+    <path d="M286 276 Q326 238 358 278 Q318 296 286 276 Z"/>
+    <path d="M448 258 Q494 248 514 294 Q468 298 448 258 Z"/>
+    <path d="M300 356 Q342 388 378 358 Q336 336 300 356 Z"/>
+    <path d="M446 352 Q492 372 512 332 Q468 326 446 352 Z"/>
+  </g>
+  <!-- Tender white fish fillet pieces -->
+  <g fill="#F8F3E8" stroke="#DECBB1" stroke-width="2.5">
+    <ellipse cx="378" cy="282" rx="44" ry="22" transform="rotate(-12 378 282)"/>
+    <ellipse cx="436" cy="312" rx="44" ry="22" transform="rotate(18 436 312)"/>
+    <ellipse cx="352" cy="326" rx="44" ry="22" transform="rotate(-18 352 326)"/>
+    <ellipse cx="408" cy="350" rx="40" ry="20" transform="rotate(6 408 350)"/>
+  </g>
+  <g fill="#3E8E4B">
+    <circle cx="385" cy="306" r="5"/><circle cx="412" cy="296" r="5"/><circle cx="368" cy="336" r="5"/>
+  </g>
+</svg>

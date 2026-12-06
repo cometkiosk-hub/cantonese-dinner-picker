@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <ellipse cx="400" cy="306" rx="310" ry="188" fill="url(#plateGrad)" stroke="#E3DBD0" stroke-width="4"/>
+    <ellipse cx="400" cy="306" rx="255" ry="140" fill="none" stroke="#ECE5DC" stroke-width="3"/>
+  </g>
+
+  <ellipse cx="400" cy="320" rx="196" ry="74" fill="#B5651D" opacity="0.22"/>
+  <path d="M225 302 Q305 224 478 240 Q568 256 575 308 Q560 364 445 372 Q290 378 225 302 Z" fill="#F9F7F2" stroke="#D8D1C5" stroke-width="3.5"/>
+  <path d="M275 282 Q395 262 528 292 M280 322 Q398 312 522 332" stroke="#E2DBD0" stroke-width="4" fill="none"/>
+  <g stroke="#3A8F4A" stroke-width="5" stroke-linecap="round">
+    <path d="M300 288 Q390 272 485 298"/>
+    <path d="M320 314 Q410 302 495 322"/>
+    <path d="M335 334 Q405 326 468 338"/>
+  </g>
+  <g stroke="#E9C46A" stroke-width="3.5" stroke-linecap="round">
+    <path d="M342 274 L418 286"/><path d="M358 326 L432 334"/>
+  </g>
+</svg>

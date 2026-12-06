@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <circle cx="400" cy="306" r="230" fill="url(#plateGrad)" stroke="#E3DBD0" stroke-width="4"/>
+    <circle cx="400" cy="306" r="182" fill="none" stroke="#EFE8DF" stroke-width="3"/>
+  </g>
+
+  <!-- Tender diced chicken cubes -->
+  <g fill="#E9C79B" stroke="#C99E6B" stroke-width="2">
+    <rect x="302" y="246" width="44" height="36" rx="11" transform="rotate(-12 324 264)"/>
+    <rect x="386" y="240" width="46" height="36" rx="11" transform="rotate(14 409 258)"/>
+    <rect x="458" y="274" width="44" height="36" rx="11" transform="rotate(-8 480 292)"/>
+    <rect x="292" y="312" width="46" height="36" rx="11" transform="rotate(18 315 330)"/>
+    <rect x="376" y="302" width="48" height="38" rx="11" transform="rotate(-6 400 321)"/>
+    <rect x="444" y="342" width="44" height="36" rx="11" transform="rotate(12 466 360)"/>
+    <rect x="348" y="356" width="44" height="34" rx="11" transform="rotate(-14 370 373)"/>
+  </g>
+  <!-- Sweet corn kernels -->
+  <g fill="#F4C420">
+    <circle cx="364" cy="272" r="9"/><circle cx="442" cy="272" r="9"/><circle cx="352" cy="316" r="9"/>
+    <circle cx="436" cy="322" r="9"/><circle cx="404" cy="360" r="9"/><circle cx="326" cy="296" r="8.5"/>
+    <circle cx="478" cy="324" r="8.5"/><circle cx="318" cy="360" r="8.5"/>
+  </g>
+  <!-- Diced carrots & green peas -->
+  <g fill="#E66C2C">
+    <rect x="360" y="286" width="16" height="16" rx="4" transform="rotate(18 368 294)"/>
+    <rect x="424" y="294" width="16" height="16" rx="4" transform="rotate(-14 432 302)"/>
+    <rect x="392" y="340" width="16" height="16" rx="4" transform="rotate(24 400 348)"/>
+  </g>
+  <g fill="#459B50">
+    <circle cx="342" cy="342" r="7"/><circle cx="452" cy="306" r="7"/><circle cx="382" cy="278" r="7"/>
+  </g>
+</svg>
