@@ -497,56 +497,110 @@
     return DARK_THEMES.has(state.theme) && state.theme !== 'night' || ANIMATED_BGS.has(state.bgPattern);
   }
 
-  // Draw Dior Tarot inspired gilded celestial sun/moon & compass rose astrolabe
+  // Draw Intricate Haute-Couture Dior Tarot Celestial Astrolabe
   function drawTarotCelestial(ctx, w, h, ts) {
     const cx = w * 0.5;
-    const cy = h * 0.46;
-    const baseR = Math.min(w, h) * 0.44;
-    const rotSlow = ts * 0.00008;
-    const rotRev = -ts * 0.00012;
+    const cy = h * 0.48;
+    const R = Math.min(w, h) * 0.47;
+    const rotSlow = ts * 0.00007;
+    const rotMed = -ts * 0.00011;
+    const rotFast = ts * 0.00015;
+    const romans = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = 'rgba(223, 184, 104, 0.34)';
-    ctx.fillStyle = 'rgba(223, 184, 104, 0.38)';
+    ctx.strokeStyle = 'rgba(228, 190, 110, 0.34)';
+    ctx.fillStyle = 'rgba(236, 200, 122, 0.42)';
 
-    // Outer tarot frame rings
-    ctx.lineWidth = 1.2;
+    // 1. Multi-layered gilded outer astrolabe rings
+    [1.0, 0.96, 0.84, 0.78, 0.62, 0.34, 0.16].forEach((ratio, idx) => {
+      ctx.lineWidth = idx === 0 || idx === 2 ? 1.4 : 0.95;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * ratio, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    // Fine dashed celestial meridian rings
+    ctx.save();
+    ctx.setLineDash([3, 7]);
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+    ctx.arc(0, 0, R * 0.9, 0, Math.PI * 2);
     ctx.stroke();
-
-    ctx.setLineDash([4, 8]);
     ctx.beginPath();
-    ctx.arc(0, 0, baseR * 0.92, 0, Math.PI * 2);
+    ctx.arc(0, 0, R * 0.7, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.restore();
 
-    ctx.beginPath();
-    ctx.arc(0, 0, baseR * 0.72, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Slowly rotating 12 zodiac ticks + tiny gold stars around rim
+    // 2. Rotating outer zodiac dial: 72 fine degree ticks + 12 spokes + Roman numerals + pearls
     ctx.save();
     ctx.rotate(rotSlow);
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI * 2) / 12;
+    for (let i = 0; i < 72; i++) {
+      const a = (i * Math.PI * 2) / 72;
+      const isMajor = i % 6 === 0;
+      const rIn = isMajor ? R * 0.84 : R * 0.93;
+      const rOut = R * 0.96;
+      ctx.lineWidth = isMajor ? 1.3 : 0.7;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * baseR * 0.72, Math.sin(a) * baseR * 0.72);
-      ctx.lineTo(Math.cos(a) * baseR * 0.92, Math.sin(a) * baseR * 0.92);
+      ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+      ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
       ctx.stroke();
-
-      const mx = Math.cos(a + Math.PI / 12) * baseR * 0.82;
-      const my = Math.sin(a + Math.PI / 12) * baseR * 0.82;
-      drawFourPointStar(ctx, mx, my, 5.5, 1.8, a);
     }
 
-    // Iconic 8-point Dior compass rose star in center
-    ctx.strokeStyle = 'rgba(238, 203, 126, 0.44)';
-    ctx.lineWidth = 1.45;
+    // 12 zodiac dividers, Roman numerals & alternating diamond/star pips
+    ctx.font = `600 ${Math.max(9, Math.round(R * 0.044))}px Georgia, "Times New Roman", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62);
+      ctx.lineTo(Math.cos(a) * R * 0.84, Math.sin(a) * R * 0.84);
+      ctx.stroke();
+
+      // Roman numeral centered in each zodiac sector
+      const midA = a + Math.PI / 12;
+      ctx.save();
+      ctx.rotate(midA + Math.PI / 2);
+      ctx.fillStyle = 'rgba(242, 208, 134, 0.45)';
+      ctx.fillText(romans[i], 0, -R * 0.9);
+      ctx.restore();
+
+      // Tiny pearl & 4-point star accent on inner band
+      const sx = Math.cos(midA) * R * 0.73;
+      const sy = Math.sin(midA) * R * 0.73;
+      drawFourPointStar(ctx, sx, sy, 5.2, 1.7, midA);
+
+      // Decorative scalloped outer arch connecting each sector
+      const nextA = ((i + 1) * Math.PI * 2) / 12;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * R * 0.78, Math.sin(a) * R * 0.78);
+      ctx.quadraticCurveTo(Math.cos(midA) * R * 0.86, Math.sin(midA) * R * 0.86, Math.cos(nextA) * R * 0.78, Math.sin(nextA) * R * 0.78);
+      ctx.stroke();
+    }
+
+    // Interlocking 12-point star lattice (three rotated squares)
+    ctx.strokeStyle = 'rgba(228, 190, 110, 0.24)';
+    ctx.lineWidth = 1;
+    for (let s = 0; s < 3; s++) {
+      ctx.save();
+      ctx.rotate((s * Math.PI) / 6);
+      const half = R * 0.55;
+      ctx.strokeRect(-half, -half, half * 2, half * 2);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 3. Counter-rotating ornate 8-point Dior compass rose + secondary 8-point star + planetary moons
+    ctx.save();
+    ctx.rotate(rotMed);
+    ctx.strokeStyle = 'rgba(242, 209, 136, 0.46)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     for (let i = 0; i < 16; i++) {
-      const r = i % 2 === 0 ? baseR * 0.56 : baseR * 0.16;
+      const r = i % 2 === 0 ? R * 0.62 : R * 0.19;
       const a = (i * Math.PI) / 8;
       const px = Math.cos(a) * r;
       const py = Math.sin(a) * r;
@@ -555,89 +609,233 @@
     }
     ctx.closePath();
     ctx.stroke();
-    ctx.restore();
 
-    // Counter-rotating crescent moon & sun emblem on orbit
-    ctx.save();
-    ctx.rotate(rotRev);
-    const moonX = baseR * 0.52;
-    const moonY = -baseR * 0.52;
-    ctx.fillStyle = 'rgba(246, 217, 146, 0.36)';
+    // Faceted inner compass ridges
+    ctx.lineWidth = 0.9;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62);
+      ctx.stroke();
+    }
+
+    // Secondary offset 8-point filigree star
+    ctx.strokeStyle = 'rgba(228, 190, 110, 0.26)';
     ctx.beginPath();
-    ctx.arc(moonX, moonY, 18, 0, Math.PI * 2);
+    for (let i = 0; i < 16; i++) {
+      const r = i % 2 === 0 ? R * 0.46 : R * 0.22;
+      const a = (i * Math.PI) / 8 + Math.PI / 8;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    // Orbiting Crescent Moon & Radiant Sun Medallions on opposite poles
+    const orbR = R * 0.78;
+    // Crescent Moon
+    ctx.save();
+    ctx.translate(orbR, 0);
+    ctx.fillStyle = 'rgba(248, 222, 152, 0.48)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalCompositeOperation = 'destination-out';
     ctx.beginPath();
-    ctx.arc(moonX + 7, moonY - 4, 15, 0, Math.PI * 2);
+    ctx.arc(6, -3, 12.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+
+    // Radiant Mini Sun on opposite side
+    ctx.save();
+    ctx.translate(-orbR, 0);
+    ctx.strokeStyle = 'rgba(248, 222, 152, 0.5)';
+    ctx.fillStyle = 'rgba(248, 222, 152, 0.36)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    for (let k = 0; k < 12; k++) {
+      const ra = (k * Math.PI * 2) / 12;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ra) * 11, Math.sin(ra) * 11);
+      ctx.lineTo(Math.cos(ra) * (k % 2 === 0 ? 18 : 14), Math.sin(ra) * (k % 2 === 0 ? 18 : 14));
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+
+    // 4. Central spinning sunburst core
+    ctx.save();
+    ctx.rotate(rotFast);
+    ctx.strokeStyle = 'rgba(246, 218, 148, 0.42)';
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI * 2) / 24;
+      ctx.lineWidth = i % 2 === 0 ? 1.1 : 0.7;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * R * 0.16, Math.sin(a) * R * 0.16);
+      ctx.lineTo(Math.cos(a) * R * (i % 2 === 0 ? 0.32 : 0.24), Math.sin(a) * R * (i % 2 === 0 ? 0.32 : 0.24));
+      ctx.stroke();
+    }
+    drawFourPointStar(ctx, 0, 0, R * 0.12, R * 0.04, 0);
     ctx.restore();
 
     ctx.restore();
   }
 
-  // Draw glowing counter-rotating Sacred Arcane Magic Circle
+  // Draw Intricate Multi-Ring Sacred Arcane Magic Circle (Grimoire Seal)
   function drawArcaneMagicCircle(ctx, w, h, ts) {
     const cx = w * 0.5;
     const cy = h * 0.48;
-    const R = Math.min(w, h) * 0.45;
-    const r1 = ts * 0.00018;
-    const r2 = -ts * 0.00024;
+    const R = Math.min(w, h) * 0.47;
+    const r1 = ts * 0.00016;
+    const r2 = -ts * 0.00022;
+    const r3 = ts * 0.00028;
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.shadowBlur = 16;
-    ctx.shadowColor = 'rgba(199, 139, 255, 0.6)';
-    ctx.strokeStyle = 'rgba(199, 139, 255, 0.42)';
-    ctx.lineWidth = 1.5;
+    ctx.shadowColor = 'rgba(199, 139, 255, 0.62)';
+    ctx.strokeStyle = 'rgba(206, 152, 255, 0.42)';
+    ctx.lineWidth = 1.4;
 
-    // Outer double circle + dashed rune ring
-    ctx.beginPath();
-    ctx.arc(0, 0, R, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, R * 0.91, 0, Math.PI * 2);
-    ctx.stroke();
+    // 1. Triple engraved outer containment rings
+    [1.0, 0.94, 0.84, 0.78, 0.54, 0.46, 0.24].forEach((ratio, idx) => {
+      ctx.lineWidth = idx === 0 || idx === 2 || idx === 4 ? 1.45 : 0.95;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * ratio, 0, Math.PI * 2);
+      ctx.stroke();
+    });
 
-    // Rotating Hexagram (two interlocking triangles)
+    // 2. Outer rotating arcane glyph / rune band (24 geometric rune sigils)
     ctx.save();
     ctx.rotate(r1);
-    for (let t = 0; t < 2; t++) {
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI * 2) / 24;
+      ctx.save();
+      ctx.rotate(a);
+      // Divider bar
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(R * 0.84, 0);
+      ctx.lineTo(R * 0.94, 0);
+      ctx.stroke();
+
+      // Geometric arcane rune mark in each cell
+      ctx.rotate(Math.PI / 24);
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(242, 201, 125, 0.46)' : 'rgba(216, 168, 255, 0.46)';
+      ctx.lineWidth = 1.1;
+      const rr = R * 0.89;
+      ctx.beginPath();
+      if (i % 3 === 0) {
+        ctx.moveTo(rr - 5, -5);
+        ctx.lineTo(rr + 5, 0);
+        ctx.lineTo(rr - 5, 5);
+        ctx.moveTo(rr - 2, 0);
+        ctx.lineTo(rr + 5, 0);
+      } else if (i % 3 === 1) {
+        ctx.moveTo(rr - 4, -5);
+        ctx.lineTo(rr + 4, 5);
+        ctx.moveTo(rr + 4, -5);
+        ctx.lineTo(rr - 4, 5);
+        ctx.moveTo(rr, -6);
+        ctx.lineTo(rr, 6);
+      } else {
+        ctx.moveTo(rr - 4, -4);
+        ctx.lineTo(rr + 4, -4);
+        ctx.lineTo(rr, 5);
+        ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Interlocking 12-point star (four rotated equilateral triangles)
+    ctx.strokeStyle = 'rgba(206, 152, 255, 0.36)';
+    ctx.lineWidth = 1.25;
+    for (let t = 0; t < 4; t++) {
       ctx.beginPath();
       for (let i = 0; i < 3; i++) {
-        const a = (i * Math.PI * 2) / 3 + (t * Math.PI) / 3;
-        const px = Math.cos(a) * R * 0.88;
-        const py = Math.sin(a) * R * 0.88;
+        const a = (i * Math.PI * 2) / 3 + (t * Math.PI) / 6;
+        const px = Math.cos(a) * R * 0.78;
+        const py = Math.sin(a) * R * 0.78;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.closePath();
       ctx.stroke();
     }
-    // 6 orbiting arcane nodes
-    ctx.fillStyle = 'rgba(242, 201, 125, 0.55)';
+
+    // 6 orbiting satellite mini-magic circles at major hexagram vertices
     for (let i = 0; i < 6; i++) {
       const a = (i * Math.PI) / 3;
-      const nx = Math.cos(a) * R * 0.88;
-      const ny = Math.sin(a) * R * 0.88;
+      const nx = Math.cos(a) * R * 0.78;
+      const ny = Math.sin(a) * R * 0.78;
+      const sr = R * 0.115;
+
+      ctx.save();
+      ctx.translate(nx, ny);
+      ctx.rotate(r2 * 2.2);
+      ctx.strokeStyle = 'rgba(242, 201, 125, 0.52)';
+      ctx.fillStyle = 'rgba(242, 201, 125, 0.65)';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+      ctx.arc(0, 0, sr, 0, Math.PI * 2);
       ctx.stroke();
-      drawFourPointStar(ctx, nx, ny, 5, 1.8, r2 * 2);
+      ctx.beginPath();
+      ctx.arc(0, 0, sr * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+      // Mini triangle inside satellite circle
+      ctx.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const ka = (k * Math.PI * 2) / 3;
+        if (k === 0) ctx.moveTo(Math.cos(ka) * sr * 0.72, Math.sin(ka) * sr * 0.72);
+        else ctx.lineTo(Math.cos(ka) * sr * 0.72, Math.sin(ka) * sr * 0.72);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      drawFourPointStar(ctx, 0, 0, 5.5, 1.9, r3);
+      ctx.restore();
     }
     ctx.restore();
 
-    // Counter-rotating inner square + rune circle
+    // 3. Counter-rotating inner octagram + diamond filigree mesh
     ctx.save();
     ctx.rotate(r2);
-    ctx.strokeStyle = 'rgba(242, 201, 125, 0.28)';
-    ctx.beginPath();
-    ctx.arc(0, 0, R * 0.52, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let q = 0; q < 2; q++) {
-      ctx.rotate(Math.PI / 4);
-      const s = R * 0.36;
+    ctx.strokeStyle = 'rgba(242, 201, 125, 0.36)';
+    ctx.lineWidth = 1.2;
+    for (let q = 0; q < 3; q++) {
+      ctx.save();
+      ctx.rotate((q * Math.PI) / 6);
+      const s = R * 0.38;
       ctx.strokeRect(-s, -s, s * 2, s * 2);
+      ctx.restore();
     }
+
+    // 12 petal arcs blooming around inner ring
+    ctx.strokeStyle = 'rgba(206, 152, 255, 0.34)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12;
+      const nextA = ((i + 1) * Math.PI * 2) / 12;
+      const midA = a + Math.PI / 12;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * R * 0.24, Math.sin(a) * R * 0.24);
+      ctx.quadraticCurveTo(Math.cos(midA) * R * 0.56, Math.sin(midA) * R * 0.56, Math.cos(nextA) * R * 0.24, Math.sin(nextA) * R * 0.24);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 4. Inner rotating luminous magic core star
+    ctx.save();
+    ctx.rotate(r3);
+    ctx.fillStyle = 'rgba(235, 198, 255, 0.45)';
+    drawFourPointStar(ctx, 0, 0, R * 0.16, R * 0.045, 0);
+    ctx.fillStyle = 'rgba(248, 218, 146, 0.55)';
+    drawFourPointStar(ctx, 0, 0, R * 0.11, R * 0.032, Math.PI / 4);
     ctx.restore();
 
     ctx.restore();
@@ -756,13 +954,13 @@
     ctx.restore();
   }
 
-  // Draw an exquisite gilded celestial Magic Wand following the cursor (zero gravity!)
+  // Draw an exquisite gilded celestial Magic Wand following the cursor (handle angled to the RIGHT, zero gravity!)
   function drawMagicWand(ctx, x, y, tilt, ts) {
     const pulse = 0.85 + 0.15 * Math.sin(ts * 0.006);
     ctx.save();
     ctx.translate(x, y);
-    // Position wand diagonally below-right of cursor tip so the glowing star crystal sits right by the pointer
-    ctx.rotate(0.68 + tilt);
+    // Negative rotation swings the wand handle cleanly to the bottom-right while the glowing crystal star sits at the cursor tip!
+    ctx.rotate(-0.72 + tilt);
 
     // 1. Soft radiant magic aura behind the crystal star head
     const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, 24 * pulse);
