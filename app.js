@@ -507,8 +507,8 @@
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = 'rgba(223, 184, 104, 0.24)';
-    ctx.fillStyle = 'rgba(223, 184, 104, 0.28)';
+    ctx.strokeStyle = 'rgba(223, 184, 104, 0.34)';
+    ctx.fillStyle = 'rgba(223, 184, 104, 0.38)';
 
     // Outer tarot frame rings
     ctx.lineWidth = 1.2;
@@ -542,8 +542,8 @@
     }
 
     // Iconic 8-point Dior compass rose star in center
-    ctx.strokeStyle = 'rgba(238, 203, 126, 0.32)';
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(238, 203, 126, 0.44)';
+    ctx.lineWidth = 1.45;
     ctx.beginPath();
     for (let i = 0; i < 16; i++) {
       const r = i % 2 === 0 ? baseR * 0.56 : baseR * 0.16;
@@ -585,10 +585,10 @@
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.shadowBlur = 14;
-    ctx.shadowColor = 'rgba(199, 139, 255, 0.5)';
-    ctx.strokeStyle = 'rgba(199, 139, 255, 0.3)';
-    ctx.lineWidth = 1.4;
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = 'rgba(199, 139, 255, 0.6)';
+    ctx.strokeStyle = 'rgba(199, 139, 255, 0.42)';
+    ctx.lineWidth = 1.5;
 
     // Outer double circle + dashed rune ring
     ctx.beginPath();

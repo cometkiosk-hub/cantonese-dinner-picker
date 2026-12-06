@@ -3068,6 +3068,57 @@ button, input, select, textarea {
   box-shadow: 0 0 0 1.5px rgba(246, 203, 164, 0.68), 0 0 28px rgba(232, 144, 164, 0.52);
 }
 
+/* ===== Translucent Glassmorphism for Quick Pick, Category Bar & Search so Background Shines Through ===== */
+.combo-bar {
+  background: color-mix(in srgb, var(--surface) 64%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.chip-action:not(.chip-weekly):not(.active) {
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.cat-tab:not(.active) {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.search-box input {
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="starry"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="aurora"], [data-theme="obsidian-rose"], [data-theme="night"]) .app-header {
+  background: color-mix(in srgb, var(--bg) 56%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="starry"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="aurora"], [data-theme="obsidian-rose"], [data-theme="night"]) .combo-bar {
+  background: rgba(12, 11, 24, 0.32);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="starry"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="aurora"], [data-theme="obsidian-rose"], [data-theme="night"]) .chip-action:not(.chip-weekly):not(.active),
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="starry"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="aurora"], [data-theme="obsidian-rose"], [data-theme="night"]) .cat-tab:not(.active),
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="starry"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="aurora"], [data-theme="obsidian-rose"], [data-theme="night"]) .search-box input {
+  background: rgba(14, 13, 28, 0.34);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="starry"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="aurora"], [data-theme="obsidian-rose"], [data-theme="night"]) .sidebar-card {
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
 /* Cursor Effects Grid */
 .cursor-fx-grid {
   display: grid;
