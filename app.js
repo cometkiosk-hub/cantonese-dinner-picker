@@ -13,12 +13,17 @@
 
   const THEMES = [
     { id: 'starry', zh: '🌌 璀璨星空', en: 'Starry Night', swatches: ['#080D1F', '#5B7CFA', '#FFD875'] },
-    { id: 'warm', zh: '暖木家常', en: 'Warm Kitchen', swatches: ['#FAF6F0', '#C84B31', '#2A6F4E'] },
-    { id: 'celadon', zh: '青瓷茶居', en: 'Celadon Jade', swatches: ['#F1F6F3', '#227359', '#499E80'] },
-    { id: 'hk-cafe', zh: '港式茶記', en: 'Retro HK Cafe', swatches: ['#FBF6EA', '#1C7258', '#C98223'] },
-    { id: 'blush', zh: '溫柔蜜桃', en: 'Sakura Blush', swatches: ['#FDF5F5', '#C84B68', '#E88B8C'] },
-    { id: 'minimal', zh: '極簡北歐', en: 'Minimal Slate', swatches: ['#F4F6F9', '#3657C7', '#1A2230'] },
-    { id: 'night', zh: '深夜食堂', en: 'Night Kitchen', swatches: ['#171A18', '#222724', '#E27756'] }
+    { id: 'aurora', zh: '🌈 極光夢境', en: 'Aurora Borealis', swatches: ['#07171B', '#3EE0B8', '#7E6BFF'] },
+    { id: 'warm', zh: '🪵 暖木家常', en: 'Warm Kitchen', swatches: ['#FAF6F0', '#C84B31', '#2A6F4E'] },
+    { id: 'celadon', zh: '🍵 青瓷茶居', en: 'Celadon Jade', swatches: ['#F1F6F3', '#227359', '#499E80'] },
+    { id: 'hk-cafe', zh: '🧋 港式茶記', en: 'Retro HK Cafe', swatches: ['#FBF6EA', '#1C7258', '#C98223'] },
+    { id: 'blush', zh: '🌸 溫柔蜜桃', en: 'Sakura Blush', swatches: ['#FDF5F5', '#C84B68', '#E88B8C'] },
+    { id: 'lavender', zh: '💜 薰衣草霧', en: 'Lavender Mist', swatches: ['#F6F2FC', '#7348CC', '#B57BEE'] },
+    { id: 'matcha', zh: '🌿 宇治抹茶', en: 'Matcha Latte', swatches: ['#F6F7F0', '#567D46', '#A67B5B'] },
+    { id: 'sunset', zh: '🌅 晚霞橘光', en: 'Sunset Glow', swatches: ['#FFF5ED', '#E05A33', '#F2A541'] },
+    { id: 'ocean', zh: '🌊 海鹽藍調', en: 'Ocean Breeze', swatches: ['#EFF7FB', '#1B75AB', '#24A89B'] },
+    { id: 'minimal', zh: '🤍 極簡北歐', en: 'Minimal Slate', swatches: ['#F4F6F9', '#3657C7', '#1A2230'] },
+    { id: 'night', zh: '🌙 深夜食堂', en: 'Night Kitchen', swatches: ['#171A18', '#222724', '#E27756'] }
   ];
 
   const BG_PATTERNS = [
@@ -30,11 +35,26 @@
     { id: 'gingham', zh: '🧺 餐布斜紋', en: 'Tablecloth' }
   ];
 
+  const CURSOR_EFFECTS = [
+    { id: 'meteor', icon: '🌠', zh: '閃爍流星', en: 'Shooting Star' },
+    { id: 'cherry', icon: '🌸', zh: '櫻花花瓣', en: 'Sakura Petals' },
+    { id: 'cats', icon: '🐱', zh: '招財貓掌', en: 'Cute Kitty & Paws' },
+    { id: 'bunnies', icon: '🐰', zh: '軟萌兔仔', en: 'Fluffy Bunnies' },
+    { id: 'hearts', icon: '💖', zh: '閃亮愛心', en: 'Sparkling Hearts' },
+    { id: 'bubbles', icon: '🫧', zh: '夢幻泡泡', en: 'Rainbow Bubbles' },
+    { id: 'foodie', icon: '🥟', zh: '美食公仔', en: 'Cute Foodies' },
+    { id: 'off', icon: '🚫', zh: '關閉特效', en: 'Off' }
+  ];
+
   const savedAppearance = loadJSON(STORAGE_KEYS.appearance, {
     theme: 'starry',
     bg: 'starry-sky',
-    meteorTrail: true
+    cursorEffect: 'meteor'
   });
+
+  const resolvedCursorEffect = savedAppearance.cursorEffect
+    ? savedAppearance.cursorEffect
+    : (savedAppearance.meteorTrail === false ? 'off' : 'meteor');
 
   const WEEKDAYS = [
     { key: 'mon', zh: '星期一', en: 'Monday' },
@@ -60,7 +80,7 @@
     dinnerDate: getTodayISO(),
     theme: savedAppearance.theme || 'starry',
     bgPattern: savedAppearance.bg || 'starry-sky',
-    meteorTrail: savedAppearance.meteorTrail !== undefined ? Boolean(savedAppearance.meteorTrail) : true,
+    cursorEffect: resolvedCursorEffect,
     customDishes: loadJSON(STORAGE_KEYS.customDishes, []),
     photoOverrides: loadJSON(STORAGE_KEYS.photoOverrides, {}),
     storePrefs: loadJSON(STORAGE_KEYS.storePrefs, {}),
@@ -206,7 +226,7 @@
     btnTheme: document.getElementById('btnTheme'),
     themePaletteGrid: document.getElementById('themePaletteGrid'),
     bgPatternGrid: document.getElementById('bgPatternGrid'),
-    toggleMeteorTrail: document.getElementById('toggleMeteorTrail'),
+    cursorEffectGrid: document.getElementById('cursorEffectGrid'),
     starfieldCanvas: document.getElementById('starfieldCanvas'),
     cursorTrailCanvas: document.getElementById('cursorTrailCanvas'),
     toast: document.getElementById('toast')
@@ -355,10 +375,15 @@
     document.body.setAttribute('data-bg', state.bgPattern);
     const themeColorMap = {
       starry: '#080D1F',
+      aurora: '#07171B',
       warm: '#FAF6F0',
       celadon: '#F1F6F3',
       'hk-cafe': '#FBF6EA',
       blush: '#FDF5F5',
+      lavender: '#F6F2FC',
+      matcha: '#F6F7F0',
+      sunset: '#FFF5ED',
+      ocean: '#EFF7FB',
       minimal: '#F4F6F9',
       night: '#171A18'
     };
@@ -369,11 +394,8 @@
     saveJSON(STORAGE_KEYS.appearance, {
       theme: state.theme,
       bg: state.bgPattern,
-      meteorTrail: state.meteorTrail
+      cursorEffect: state.cursorEffect
     });
-    if (els.toggleMeteorTrail) {
-      els.toggleMeteorTrail.checked = state.meteorTrail;
-    }
     updateStarEffectsState();
   }
 
@@ -395,8 +417,16 @@
       </button>
     `).join('');
 
-    if (els.toggleMeteorTrail) {
-      els.toggleMeteorTrail.checked = state.meteorTrail;
+    if (els.cursorEffectGrid) {
+      els.cursorEffectGrid.innerHTML = CURSOR_EFFECTS.map(fxItem => `
+        <button class="cursor-fx-card ${state.cursorEffect === fxItem.id ? 'active' : ''}" type="button" data-pick-cursor="${fxItem.id}">
+          <span class="cursor-fx-icon">${fxItem.icon}</span>
+          <span>
+            <strong>${fxItem.zh}</strong>
+            <small>${fxItem.en}</small>
+          </span>
+        </button>
+      `).join('');
     }
   }
 
@@ -439,7 +469,7 @@
   }
 
   function isStarfieldVisible() {
-    return state.theme === 'starry' || state.bgPattern === 'starry-sky';
+    return state.theme === 'starry' || state.theme === 'aurora' || state.bgPattern === 'starry-sky';
   }
 
   function drawFourPointStar(ctx, x, y, outerR, innerR, rotation) {
@@ -460,36 +490,122 @@
     ctx.restore();
   }
 
+  function drawSakuraPetal(ctx, x, y, size, rotation) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.bezierCurveTo(size * 0.85, -size * 0.7, size * 0.9, size * 0.45, 0, size);
+    ctx.bezierCurveTo(-size * 0.9, size * 0.45, -size * 0.85, -size * 0.7, 0, -size);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const EMOJI_TRAIL_SETS = {
+    cats: ['🐱', '🐾', '✨', '😺', '🐾'],
+    bunnies: ['🐰', '🥕', '✨', '🐇', '⭐'],
+    hearts: ['💖', '💕', '✨', '💗', '💛'],
+    foodie: ['🥟', '🍤', '🐟', '🍚', '🥢', '✨']
+  };
+
   function spawnSparkles(x, y, vx, vy, count) {
-    const palette = ['#FFFFFF', '#FFF1B8', '#FFD77A', '#B5D6FF', '#DFC6FF'];
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 0.25 + Math.random() * 1.15;
-      fx.sparkles.push({
-        x: x + (Math.random() - 0.5) * 8,
-        y: y + (Math.random() - 0.5) * 8,
-        vx: vx * 0.16 + Math.cos(angle) * speed,
-        vy: vy * 0.16 + Math.sin(angle) * speed - 0.25,
-        gravity: 0.038 + Math.random() * 0.028, // Gentle light gravity drift
-        life: 1,
-        decay: 0.014 + Math.random() * 0.014,
-        size: 2.2 + Math.random() * 4.4,
-        isStar: Math.random() < 0.62,
-        rot: Math.random() * Math.PI,
-        rotSpeed: (Math.random() - 0.5) * 0.11,
-        twinklePhase: Math.random() * Math.PI * 2,
-        twinkleSpeed: 0.22 + Math.random() * 0.25,
-        color: palette[Math.floor(Math.random() * palette.length)]
-      });
+    const mode = state.cursorEffect;
+    if (mode === 'off') return;
+
+    if (mode === 'meteor') {
+      const palette = ['#FFFFFF', '#FFF1B8', '#FFD77A', '#B5D6FF', '#DFC6FF'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.25 + Math.random() * 1.15;
+        fx.sparkles.push({
+          kind: 'meteor',
+          x: x + (Math.random() - 0.5) * 8,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: vx * 0.16 + Math.cos(angle) * speed,
+          vy: vy * 0.16 + Math.sin(angle) * speed - 0.25,
+          gravity: 0.038 + Math.random() * 0.028,
+          life: 1,
+          decay: 0.014 + Math.random() * 0.014,
+          size: 2.2 + Math.random() * 4.4,
+          isStar: Math.random() < 0.62,
+          rot: Math.random() * Math.PI,
+          rotSpeed: (Math.random() - 0.5) * 0.11,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.22 + Math.random() * 0.25,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    } else if (mode === 'cherry') {
+      const pinks = ['#FFB7CE', '#FF9BB9', '#FFD4E2', '#FFF0F5'];
+      for (let i = 0; i < Math.min(2, count); i++) {
+        fx.sparkles.push({
+          kind: 'cherry',
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: vx * 0.12 + (Math.random() - 0.5) * 1.1,
+          vy: 0.35 + Math.random() * 0.7,
+          gravity: 0.024 + Math.random() * 0.016,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.08 + Math.random() * 0.06,
+          life: 1,
+          decay: 0.011 + Math.random() * 0.008,
+          size: 5.5 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.09,
+          color: pinks[Math.floor(Math.random() * pinks.length)]
+        });
+      }
+    } else if (mode === 'bubbles') {
+      const tints = ['rgba(140, 224, 255, 0.85)', 'rgba(255, 182, 232, 0.85)', 'rgba(176, 255, 224, 0.85)', 'rgba(255, 240, 178, 0.85)'];
+      for (let i = 0; i < Math.min(2, count); i++) {
+        fx.sparkles.push({
+          kind: 'bubble',
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: vx * 0.08 + (Math.random() - 0.5) * 0.9,
+          vy: -(0.5 + Math.random() * 0.9),
+          gravity: -0.015, // Gently floats upward
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.07 + Math.random() * 0.05,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.009,
+          size: 6 + Math.random() * 9,
+          color: tints[Math.floor(Math.random() * tints.length)]
+        });
+      }
+    } else if (EMOJI_TRAIL_SETS[mode]) {
+      const set = EMOJI_TRAIL_SETS[mode];
+      const spawnN = count >= 5 ? 4 : 1;
+      for (let i = 0; i < spawnN; i++) {
+        fx.sparkles.push({
+          kind: 'emoji',
+          glyph: set[Math.floor(Math.random() * set.length)],
+          x: x + (Math.random() - 0.5) * 16,
+          y: y + (Math.random() - 0.5) * 16,
+          vx: vx * 0.12 + (Math.random() - 0.5) * 1.4,
+          vy: mode === 'hearts' ? -(0.6 + Math.random() * 0.9) : (vy * 0.1 - 0.7 + Math.random() * 0.6),
+          gravity: mode === 'hearts' ? 0.012 : 0.048,
+          life: 1,
+          decay: 0.014 + Math.random() * 0.01,
+          size: 14 + Math.random() * 10,
+          rot: (Math.random() - 0.5) * 0.45,
+          rotSpeed: (Math.random() - 0.5) * 0.04,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.16
+        });
+      }
     }
-    if (fx.sparkles.length > 160) {
-      fx.sparkles.splice(0, fx.sparkles.length - 160);
+
+    if (fx.sparkles.length > 150) {
+      fx.sparkles.splice(0, fx.sparkles.length - 150);
     }
   }
 
   function stepFx(ts) {
     const showStars = isStarfieldVisible();
-    const showTrail = state.meteorTrail;
+    const showTrail = state.cursorEffect !== 'off';
 
     // 1. Render Starfield Canvas
     if (els.starfieldCanvas) {
@@ -498,7 +614,7 @@
       sCtx.clearRect(0, 0, fx.w, fx.h);
 
       if (showStars) {
-        const isDarkStarry = state.theme === 'starry' || state.theme === 'night';
+        const isDarkStarry = state.theme === 'starry' || state.theme === 'aurora' || state.theme === 'night';
         fx.stars.forEach(s => {
           s.phase += s.twinkleSpeed;
           const twinkle = 0.45 + 0.55 * Math.sin(s.phase);
@@ -553,28 +669,25 @@
       }
     }
 
-    // 2. Render Shooting-Star Cursor Trail Canvas
+    // 2. Render Cursor Trail Canvas (Meteor / Sakura / Cute Characters / Bubbles)
     if (els.cursorTrailCanvas) {
       const cCtx = els.cursorTrailCanvas.getContext('2d');
       cCtx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
       cCtx.clearRect(0, 0, fx.w, fx.h);
 
       if (showTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0) {
-        const isDark = state.theme === 'starry' || state.theme === 'night';
+        const isDark = state.theme === 'starry' || state.theme === 'aurora' || state.theme === 'night';
 
-        // Age & apply ultra-light gravity sag to the comet ribbon points
+        // Age comet ribbon points (shown in meteor mode)
         for (let i = fx.cursorTrail.length - 1; i >= 0; i--) {
           const pt = fx.cursorTrail[i];
           pt.age += 0.055;
-          pt.vy += 0.018; // Subtle gravity sag on tail
+          pt.vy += 0.018;
           pt.y += pt.vy;
-          if (pt.age >= 1) {
-            fx.cursorTrail.splice(i, 1);
-          }
+          if (pt.age >= 1) fx.cursorTrail.splice(i, 1);
         }
 
-        // Draw luminous tapered shooting-star tail
-        if (fx.cursorTrail.length > 1) {
+        if (state.cursorEffect === 'meteor' && fx.cursorTrail.length > 1) {
           cCtx.lineCap = 'round';
           cCtx.lineJoin = 'round';
           for (let i = 1; i < fx.cursorTrail.length; i++) {
@@ -598,7 +711,6 @@
             cCtx.restore();
           }
 
-          // Bright meteor head star right at cursor tip
           const head = fx.cursorTrail[fx.cursorTrail.length - 1];
           if (head && head.age < 0.4) {
             const headAlpha = 1 - head.age * 2.2;
@@ -612,15 +724,19 @@
           }
         }
 
-        // Update & draw twinkling gravity sparkles
+        // Update & draw particles across all modes
         for (let i = fx.sparkles.length - 1; i >= 0; i--) {
           const p = fx.sparkles[i];
           p.vx *= 0.985;
           p.vy = p.vy * 0.992 + p.gravity;
+          if (p.swayPhase !== undefined) {
+            p.swayPhase += p.swaySpeed;
+            p.x += Math.sin(p.swayPhase) * 0.55;
+          }
           p.x += p.vx;
           p.y += p.vy;
-          p.rot += p.rotSpeed;
-          p.twinklePhase += p.twinkleSpeed;
+          if (p.rotSpeed) p.rot += p.rotSpeed;
+          if (p.twinkleSpeed) p.twinklePhase += p.twinkleSpeed;
           p.life -= p.decay;
 
           if (p.life <= 0) {
@@ -628,22 +744,48 @@
             continue;
           }
 
-          const shimmer = 0.45 + 0.55 * Math.abs(Math.sin(p.twinklePhase));
-          const alpha = Math.max(0, p.life * shimmer);
-
           cCtx.save();
-          cCtx.globalAlpha = alpha;
-          cCtx.shadowBlur = isDark ? 10 : 6;
-          cCtx.shadowColor = isDark ? p.color : '#E69F2C';
-          cCtx.fillStyle = isDark ? p.color : (p.color === '#FFFFFF' ? '#F7C95B' : p.color);
-
-          if (p.isStar) {
-            const r = p.size * (0.55 + 0.45 * p.life);
-            drawFourPointStar(cCtx, p.x, p.y, r * 1.55, r * 0.42, p.rot);
-          } else {
+          if (p.kind === 'meteor') {
+            const shimmer = 0.45 + 0.55 * Math.abs(Math.sin(p.twinklePhase));
+            cCtx.globalAlpha = Math.max(0, p.life * shimmer);
+            cCtx.shadowBlur = isDark ? 10 : 6;
+            cCtx.shadowColor = isDark ? p.color : '#E69F2C';
+            cCtx.fillStyle = isDark ? p.color : (p.color === '#FFFFFF' ? '#F7C95B' : p.color);
+            if (p.isStar) {
+              const r = p.size * (0.55 + 0.45 * p.life);
+              drawFourPointStar(cCtx, p.x, p.y, r * 1.55, r * 0.42, p.rot);
+            } else {
+              cCtx.beginPath();
+              cCtx.arc(p.x, p.y, p.size * 0.45 * p.life, 0, Math.PI * 2);
+              cCtx.fill();
+            }
+          } else if (p.kind === 'cherry') {
+            cCtx.globalAlpha = Math.max(0, p.life * 0.92);
+            cCtx.shadowBlur = 6;
+            cCtx.shadowColor = 'rgba(255, 160, 195, 0.55)';
+            cCtx.fillStyle = p.color;
+            drawSakuraPetal(cCtx, p.x, p.y, p.size * (0.65 + 0.35 * p.life), p.rot);
+          } else if (p.kind === 'bubble') {
+            const r = p.size * (0.75 + 0.35 * (1 - p.life));
+            cCtx.globalAlpha = Math.max(0, p.life * 0.82);
+            cCtx.strokeStyle = p.color;
+            cCtx.lineWidth = 1.6;
             cCtx.beginPath();
-            cCtx.arc(p.x, p.y, p.size * 0.45 * p.life, 0, Math.PI * 2);
+            cCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            cCtx.stroke();
+            cCtx.fillStyle = 'rgba(255,255,255,0.55)';
+            cCtx.beginPath();
+            cCtx.arc(p.x - r * 0.32, p.y - r * 0.32, Math.max(1.4, r * 0.24), 0, Math.PI * 2);
             cCtx.fill();
+          } else if (p.kind === 'emoji') {
+            const scale = 0.65 + 0.45 * p.life;
+            cCtx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.15));
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate(p.rot);
+            cCtx.font = `${Math.round(p.size * scale)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+            cCtx.textAlign = 'center';
+            cCtx.textBaseline = 'middle';
+            cCtx.fillText(p.glyph, 0, 0);
           }
           cCtx.restore();
         }
@@ -658,7 +800,7 @@
   }
 
   function updateStarEffectsState() {
-    const needLoop = isStarfieldVisible() || state.meteorTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0;
+    const needLoop = isStarfieldVisible() || state.cursorEffect !== 'off' || fx.cursorTrail.length > 0 || fx.sparkles.length > 0;
     if (needLoop && !fx.rafId) {
       fx.rafId = requestAnimationFrame(stepFx);
     }
@@ -666,9 +808,10 @@
 
   function bindStarCursorEvents() {
     window.addEventListener('resize', resizeFxCanvases);
+    let lastEmojiAt = 0;
 
     window.addEventListener('pointermove', (e) => {
-      if (!state.meteorTrail) return;
+      if (state.cursorEffect === 'off') return;
       const x = e.clientX;
       const y = e.clientY;
       const prev = fx.lastPointer;
@@ -676,13 +819,20 @@
       const dy = prev ? y - prev.y : 0;
       const dist = Math.hypot(dx, dy);
 
-      fx.cursorTrail.push({ x, y, vy: 0.08, age: 0 });
-      if (fx.cursorTrail.length > 26) fx.cursorTrail.shift();
-
-      // Emit sparkling stardust proportionally to pointer speed
-      if (dist > 3) {
-        const emitCount = Math.min(4, Math.max(1, Math.floor(dist / 12)));
-        spawnSparkles(x, y, dx * 0.18, dy * 0.18, emitCount);
+      if (state.cursorEffect === 'meteor') {
+        fx.cursorTrail.push({ x, y, vy: 0.08, age: 0 });
+        if (fx.cursorTrail.length > 26) fx.cursorTrail.shift();
+        if (dist > 3) {
+          const emitCount = Math.min(4, Math.max(1, Math.floor(dist / 12)));
+          spawnSparkles(x, y, dx * 0.18, dy * 0.18, emitCount);
+        }
+      } else {
+        const now = performance.now();
+        const minGap = state.cursorEffect === 'cherry' || state.cursorEffect === 'bubbles' ? 45 : 70;
+        if (dist > 8 && now - lastEmojiAt > minGap) {
+          lastEmojiAt = now;
+          spawnSparkles(x, y, dx * 0.16, dy * 0.16, 1);
+        }
       }
 
       fx.lastPointer = { x, y };
@@ -690,8 +840,8 @@
     }, { passive: true });
 
     window.addEventListener('pointerdown', (e) => {
-      if (!state.meteorTrail) return;
-      spawnSparkles(e.clientX, e.clientY, 0, -1.2, 9);
+      if (state.cursorEffect === 'off') return;
+      spawnSparkles(e.clientX, e.clientY, 0, -1.2, state.cursorEffect === 'meteor' ? 9 : 5);
       updateStarEffectsState();
     }, { passive: true });
   }
@@ -1181,7 +1331,12 @@
   }
 
   function hasBuiltInVeggie(dishId) {
-    return ['zucchini-pork-slices', 'broccoli-pork-slices', 'okra-pork-slices', 'steamed-pumpkin-pork', 'beef-broccoli', 'choy-sum-beef', 'potato-braised-chicken'].includes(dishId);
+    return [
+      'zucchini-pork-slices', 'broccoli-pork-slices', 'okra-pork-slices',
+      'steamed-pumpkin-pork', 'beef-broccoli', 'choy-sum-beef', 'potato-braised-chicken',
+      'asparagus-chicken', 'asparagus-prawns', 'bell-pepper-chicken', 'bell-pepper-pork',
+      'cabbage-pork-slices', 'sweet-potato-pork', 'carrot-corn-minced-pork'
+    ].includes(dishId);
   }
 
   function generateDayDishes(dayKey, usedIds, prefs) {
@@ -2563,9 +2718,8 @@
       const btn = e.target.closest('[data-pick-theme]');
       if (!btn) return;
       state.theme = btn.dataset.pickTheme;
-      if (state.theme === 'starry') {
+      if (state.theme === 'starry' || state.theme === 'aurora') {
         state.bgPattern = 'starry-sky';
-        state.meteorTrail = true;
       } else if (state.bgPattern === 'starry-sky') {
         state.bgPattern = 'warm-glow';
       }
@@ -2585,11 +2739,17 @@
       if (info) showToast(`🖼️ 已切換背景：${info.zh}`);
     });
 
-    if (els.toggleMeteorTrail) {
-      els.toggleMeteorTrail.addEventListener('change', (e) => {
-        state.meteorTrail = e.target.checked;
+    if (els.cursorEffectGrid) {
+      els.cursorEffectGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-cursor]');
+        if (!btn) return;
+        state.cursorEffect = btn.dataset.pickCursor;
+        fx.cursorTrail = [];
+        fx.sparkles = [];
         applyAppearance();
-        showToast(state.meteorTrail ? '🌠 已開啟流星滑鼠尾巴！' : '已關閉流星滑鼠尾巴');
+        renderThemeModal();
+        const info = CURSOR_EFFECTS.find(c => c.id === state.cursorEffect);
+        if (info) showToast(`${info.icon} 已切換滑鼠特效：${info.zh}`);
       });
     }
 

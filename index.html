@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- Animated Starfield & Shooting-Star Cursor Trail Canvases -->
@@ -418,16 +418,12 @@
         </div>
 
         <div class="block-title" style="margin-top:18px;">
-          <span>🌠 滑鼠特效</span>
-          <small>Cursor Effect</small>
+          <span>🌠 滑鼠特效（流星／得意公仔）</span>
+          <small>Cursor Trail Effects</small>
         </div>
-        <label class="fx-toggle-row" for="toggleMeteorTrail">
-          <div>
-            <strong>✨ 流星閃爍尾巴（輕重力）</strong>
-            <small>Sparkling shooting-star cursor trail with light gravity</small>
-          </div>
-          <input id="toggleMeteorTrail" type="checkbox" class="fx-switch" />
-        </label>
+        <div id="cursorEffectGrid" class="cursor-fx-grid">
+          <!-- Rendered by JS -->
+        </div>
       </div>
     </div>
   </div>
@@ -542,7 +538,7 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="dishes.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="dishes.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

@@ -162,7 +162,19 @@ window.DISH_WEEKLY_META = {
   'steamed-sweet-corn': { protein: 'veg', kidFriendly: true },
   'stir-fried-shredded-potatoes': { protein: 'veg', kidFriendly: true },
   'garlic-choy-sum': { protein: 'veg', kidFriendly: true },
-  'garlic-gai-lan': { protein: 'veg', kidFriendly: false }
+  'garlic-gai-lan': { protein: 'veg', kidFriendly: false },
+
+  // New Veggie-Inspired Dishes (蘆筍 / 三色椒 / 椰菜 / 番薯 / 紅蘿蔔)
+  'asparagus-chicken': { protein: 'chicken', kidFriendly: true },
+  'asparagus-prawns': { protein: 'prawn', kidFriendly: true },
+  'bell-pepper-chicken': { protein: 'chicken', kidFriendly: true },
+  'bell-pepper-pork': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'dried-shrimp-cabbage': { protein: 'veg', kidFriendly: true },
+  'cabbage-pork-slices': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'steamed-sweet-potato': { protein: 'veg', kidFriendly: true },
+  'sweet-potato-pork': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'carrot-scrambled-eggs': { protein: 'egg-tofu', kidFriendly: true },
+  'carrot-corn-minced-pork': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true }
 };
 
 window.DEFAULT_DISHES = [
@@ -979,6 +991,204 @@ window.DEFAULT_DISHES = [
       { zh: '薯仔（2個）', en: 'Potatoes (2 pcs)' },
       { zh: '紅蘿蔔', en: 'Carrots' },
       { zh: '蠔油', en: 'Oyster sauce' }
+    ]
+  },
+
+  // ==========================================================
+  // 🥦 常買蔬菜靈感菜式（蘆筍／三色椒／椰菜／番薯／紅蘿蔔）
+  // ==========================================================
+  {
+    id: 'asparagus-chicken',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '蘆筍炒雞柳',
+    en: 'Stir-Fried Chicken Strips with Asparagus',
+    image: 'images/asparagus-chicken.svg',
+    prepTime: '15 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '蘆筍削去尾部硬皮切段汆水 1 分鐘，與嫩雞柳及蒜片快炒，爽甜清淡。',
+    tipEn: 'Peel tough asparagus ends, blanch 1 min, then stir-fry quickly with marinated chicken strips and garlic.',
+    ingredients: [
+      { zh: '蘆筍', en: 'Asparagus' },
+      { zh: '雞柳／去骨雞脾肉', en: 'Chicken tenderloin / thigh' },
+      { zh: '蒜頭', en: 'Garlic' },
+      { zh: '蠔油', en: 'Oyster sauce' }
+    ]
+  },
+  {
+    id: 'asparagus-prawns',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'seafood',
+    zh: '蘆筍炒蝦仁',
+    en: 'Stir-Fried Prawns with Asparagus',
+    image: 'images/asparagus-prawns.svg',
+    prepTime: '15 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '蘆筍先汆水，蒜蓉爆香快炒蝦仁至轉色再落蘆筍兜勻，鮮甜清爽。',
+    tipEn: 'Blanch asparagus first; sauté garlic and prawns until pink, toss with asparagus and a pinch of salt.',
+    ingredients: [
+      { zh: '蘆筍', en: 'Asparagus' },
+      { zh: '中蝦／蝦仁', en: 'Fresh prawns / shrimp' },
+      { zh: '蒜頭', en: 'Garlic' }
+    ]
+  },
+  {
+    id: 'bell-pepper-chicken',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '三色椒炒雞粒',
+    en: 'Stir-Fried Diced Chicken with Tri-Color Peppers',
+    image: 'images/bell-pepper-chicken.svg',
+    prepTime: '15 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '紅黃青甜椒唔辣又色彩繽紛，切粒與去骨雞粒快炒，三歲小朋友見到顏色最開心！',
+    tipEn: 'Stir-fry sweet non-spicy red, yellow & green bell pepper cubes with tender diced chicken and garlic.',
+    ingredients: [
+      { zh: '三色椒（紅黃青甜椒）', en: 'Tri-color sweet bell peppers' },
+      { zh: '去骨雞脾肉／雞柳', en: 'Boneless chicken thigh / tenderloin' },
+      { zh: '蒜頭', en: 'Garlic' },
+      { zh: '豉油', en: 'Soy sauce' }
+    ]
+  },
+  {
+    id: 'bell-pepper-pork',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '三色椒炒肉片',
+    en: 'Stir-Fried Pork Slices with Tri-Color Peppers',
+    image: 'images/bell-pepper-pork.svg',
+    prepTime: '15 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '用梅頭瘦肉切片醃好快炒，再落三色甜椒兜炒至微軟清甜，唔辣又下飯。',
+    tipEn: 'Stir-fry marinated lean pork slices with sweet tri-color bell peppers and light oyster sauce.',
+    ingredients: [
+      { zh: '三色椒（紅黃青甜椒）', en: 'Tri-color sweet bell peppers' },
+      { zh: '豬肉片（梅頭瘦）', en: 'Sliced pork (pork collar / lean)' },
+      { zh: '蒜頭', en: 'Garlic' },
+      { zh: '蠔油', en: 'Oyster sauce' }
+    ]
+  },
+  {
+    id: 'dried-shrimp-cabbage',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'veg',
+    zh: '蝦米蒜蓉炒椰菜',
+    en: 'Stir-Fried Cabbage with Dried Shrimp & Garlic',
+    image: 'images/dried-shrimp-cabbage.svg',
+    prepTime: '12 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '爆香蒜頭同浸軟蝦米，落椰菜炒勻加少許水蓋蓋焗 2 分鐘，椰菜軟甜 BB 好易食。',
+    tipEn: 'Sauté garlic & soaked dried shrimp, add cabbage with a splash of water and cover 2 mins until sweet and tender.',
+    ingredients: [
+      { zh: '椰菜', en: 'Cabbage' },
+      { zh: '蝦米（可選）', en: 'Dried shrimp (optional)' },
+      { zh: '蒜頭', en: 'Garlic' }
+    ]
+  },
+  {
+    id: 'cabbage-pork-slices',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '椰菜炒肉片',
+    en: 'Stir-Fried Cabbage with Pork Slices',
+    image: 'images/cabbage-pork-slices.svg',
+    prepTime: '15 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '梅頭肉片先炒香，落椰菜絲／片同炒至軟甜入味，簡單家常又夠營養。',
+    tipEn: 'Sear marinated pork slices first, then toss with sliced cabbage and garlic until tender and sweet.',
+    ingredients: [
+      { zh: '椰菜', en: 'Cabbage' },
+      { zh: '豬肉片（梅頭瘦）', en: 'Sliced pork (pork collar / lean)' },
+      { zh: '蒜頭', en: 'Garlic' },
+      { zh: '豉油', en: 'Soy sauce' }
+    ]
+  },
+  {
+    id: 'steamed-sweet-potato',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'veg',
+    zh: '清蒸番薯',
+    en: 'Steamed Sweet Potato Chunks',
+    image: 'images/steamed-sweet-potato.svg',
+    prepTime: '20 min',
+    methodZh: '蒸',
+    methodEn: 'Steam',
+    tipZh: '番薯洗淨切件（可去皮方便小朋友），水滾大火蒸 15-18 分鐘至筷子輕易拮入，香甜健康。',
+    tipEn: 'Peel and cut sweet potatoes into chunks, steam 15–18 mins until fork-tender — naturally sweet for toddlers.',
+    ingredients: [
+      { zh: '番薯（黃心／日本番薯）', en: 'Sweet potatoes' }
+    ]
+  },
+  {
+    id: 'sweet-potato-pork',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '番薯燜豬肉',
+    en: 'Braised Pork with Soft Sweet Potato',
+    image: 'images/sweet-potato-pork.svg',
+    prepTime: '30 min',
+    methodZh: '燜',
+    methodEn: 'Braise',
+    tipZh: '梅頭瘦肉／排骨略煎加少許豉油蠔油同番薯切塊細火燜 20 分鐘，番薯吸晒肉汁超好撈飯！',
+    tipEn: 'Braise pork chunks with sweet potato pieces in mild soy-oyster gravy ~20 mins until melt-in-mouth tender.',
+    ingredients: [
+      { zh: '番薯', en: 'Sweet potatoes' },
+      { zh: '梅頭瘦肉／排骨', en: 'Pork collar / pork ribs' },
+      { zh: '薑片', en: 'Ginger slices' },
+      { zh: '蠔油', en: 'Oyster sauce' }
+    ]
+  },
+  {
+    id: 'carrot-scrambled-eggs',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'egg-tofu',
+    zh: '紅蘿蔔炒滑蛋',
+    en: 'Stir-Fried Shredded Carrot with Scrambled Eggs',
+    image: 'images/carrot-scrambled-eggs.svg',
+    prepTime: '12 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '紅蘿蔔刨絲用少許油炒軟出甜味（釋放胡蘿蔔素），倒入蛋液慢火輕推至嫩滑即成。',
+    tipEn: 'Sauté finely shredded carrots until soft and sweet, then fold in beaten eggs over low heat until silky.',
+    ingredients: [
+      { zh: '紅蘿蔔（1條）', en: 'Carrot (1 pc)' },
+      { zh: '雞蛋（4隻）', en: 'Eggs (4 pcs)' },
+      { zh: '蔥花', en: 'Scallions' }
+    ]
+  },
+  {
+    id: 'carrot-corn-minced-pork',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '紅蘿蔔粟米炒肉碎',
+    en: 'Stir-Fried Minced Pork with Carrot & Corn',
+    image: 'images/carrot-corn-minced-pork.svg',
+    prepTime: '15 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '紅蘿蔔切細粒先煮軟，與免治梅頭瘦肉同甜粟米粒拌炒加少許豉油，三歲 BB 撈飯神器！',
+    tipEn: 'Cook tiny diced carrots until soft, stir-fry with minced pork and sweet corn — awesome spoonable rice topper for kids.',
+    ingredients: [
+      { zh: '紅蘿蔔', en: 'Carrots' },
+      { zh: '甜粟米粒', en: 'Sweet corn kernels' },
+      { zh: '免治豬肉（梅頭瘦）', en: 'Minced pork' },
+      { zh: '蒜頭', en: 'Garlic' }
     ]
   }
 ];
