@@ -47,6 +47,7 @@
   ];
 
   const CURSOR_EFFECTS = [
+    { id: 'wand', icon: '🪄', zh: '星光魔法棒', en: 'Magic Wand (Zero-G)' },
     { id: 'meteor', icon: '🌠', zh: '閃爍流星', en: 'Shooting Star' },
     { id: 'tarot', icon: '🌙', zh: '塔羅金月星塵', en: 'Gold Tarot Dust' },
     { id: 'cherry', icon: '🌸', zh: '櫻花花瓣', en: 'Sakura Petals' },
@@ -457,6 +458,10 @@
     bgMeteors: [],
     cursorTrail: [],
     sparkles: [],
+    wandRings: [],
+    wandPos: null,
+    wandTarget: null,
+    wandTilt: 0,
     lastPointer: null,
     lastBgMeteorAt: 0
   };
@@ -733,6 +738,96 @@
     ctx.restore();
   }
 
+  function drawFivePointStar(ctx, x, y, outerR, innerR, rotation) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Draw an exquisite gilded celestial Magic Wand following the cursor (zero gravity!)
+  function drawMagicWand(ctx, x, y, tilt, ts) {
+    const pulse = 0.85 + 0.15 * Math.sin(ts * 0.006);
+    ctx.save();
+    ctx.translate(x, y);
+    // Position wand diagonally below-right of cursor tip so the glowing star crystal sits right by the pointer
+    ctx.rotate(0.68 + tilt);
+
+    // 1. Soft radiant magic aura behind the crystal star head
+    const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, 24 * pulse);
+    aura.addColorStop(0, 'rgba(255, 248, 214, 0.92)');
+    aura.addColorStop(0.45, 'rgba(255, 212, 122, 0.45)');
+    aura.addColorStop(0.75, 'rgba(204, 152, 255, 0.22)');
+    aura.addColorStop(1, 'rgba(204, 152, 255, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Slender tapered gilded pearlescent wand shaft
+    const shaftGrad = ctx.createLinearGradient(0, 8, 0, 56);
+    shaftGrad.addColorStop(0, '#FFF4CE');
+    shaftGrad.addColorStop(0.25, '#E8BE68');
+    shaftGrad.addColorStop(0.6, '#B88430');
+    shaftGrad.addColorStop(0.85, '#F2CE7E');
+    shaftGrad.addColorStop(1, '#9E6D22');
+
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = 'rgba(240, 198, 108, 0.7)';
+    ctx.fillStyle = shaftGrad;
+    ctx.beginPath();
+    ctx.moveTo(-2.6, 8);
+    ctx.lineTo(2.6, 8);
+    ctx.lineTo(1.7, 56);
+    ctx.arc(0, 56, 1.7, 0, Math.PI);
+    ctx.closePath();
+    ctx.fill();
+
+    // Delicate gold filigree collar rings & pommel gem
+    ctx.fillStyle = '#FFF2C6';
+    ctx.fillRect(-3.6, 11, 7.2, 2.2);
+    ctx.fillRect(-3.1, 16, 6.2, 1.8);
+    ctx.beginPath();
+    ctx.arc(0, 58, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Delicate twin golden celestial wings flanking the star head
+    ctx.strokeStyle = 'rgba(255, 232, 168, 0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-5, 6);
+    ctx.quadraticCurveTo(-15, 2, -13, -5);
+    ctx.quadraticCurveTo(-9, 0, -4, 3);
+    ctx.moveTo(5, 6);
+    ctx.quadraticCurveTo(15, 2, 13, -5);
+    ctx.quadraticCurveTo(9, 0, 4, 3);
+    ctx.stroke();
+
+    // 4. Faceted glowing crystal star crown at tip (0, 0)
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = 'rgba(255, 230, 150, 0.95)';
+    ctx.fillStyle = '#FFE08A';
+    drawFivePointStar(ctx, 0, 0, 11.5 * pulse, 4.8 * pulse, Math.sin(ts * 0.002) * 0.14);
+
+    // Bright pearl-white inner star gem
+    ctx.fillStyle = '#FFFFFF';
+    drawFourPointStar(ctx, 0, 0, 7.5 * pulse, 2.2, ts * 0.0018);
+
+    ctx.restore();
+  }
+
   function drawSakuraPetal(ctx, x, y, size, rotation) {
     ctx.save();
     ctx.translate(x, y);
@@ -758,7 +853,30 @@
     const mode = state.cursorEffect;
     if (mode === 'off') return;
 
-    if (mode === 'meteor') {
+    if (mode === 'wand') {
+      const wandPalette = ['#FFFFFF', '#FFF2BF', '#FFD87A', '#E2B8FF', '#B8E0FF'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.12 + Math.random() * 0.55;
+        fx.sparkles.push({
+          kind: 'wand-spark',
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          gravity: 0, // Strictly ZERO gravity — floats weightlessly in place!
+          life: 1,
+          decay: 0.016 + Math.random() * 0.014,
+          size: 2.5 + Math.random() * 4.2,
+          isStar: Math.random() < 0.72,
+          rot: Math.random() * Math.PI,
+          rotSpeed: (Math.random() - 0.5) * 0.08,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.24 + Math.random() * 0.2,
+          color: wandPalette[Math.floor(Math.random() * wandPalette.length)]
+        });
+      }
+    } else if (mode === 'meteor') {
       const palette = ['#FFFFFF', '#FFF1B8', '#FFD77A', '#B5D6FF', '#DFC6FF'];
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
@@ -931,8 +1049,48 @@
       cCtx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
       cCtx.clearRect(0, 0, fx.w, fx.h);
 
-      if (showTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0) {
+      if (showTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0 || fx.wandRings.length > 0) {
         const isDark = DARK_THEMES.has(state.theme);
+
+        // Smooth zero-gravity wand follow & spell rings
+        if (state.cursorEffect === 'wand' && fx.wandTarget) {
+          if (!fx.wandPos) {
+            fx.wandPos = { x: fx.wandTarget.x, y: fx.wandTarget.y };
+          } else {
+            const dx = fx.wandTarget.x - fx.wandPos.x;
+            const dy = fx.wandTarget.y - fx.wandPos.y;
+            fx.wandPos.x += dx * 0.26;
+            fx.wandPos.y += dy * 0.26;
+            const targetTilt = Math.max(-0.42, Math.min(0.42, dx * 0.014));
+            fx.wandTilt += (targetTilt - fx.wandTilt) * 0.18;
+          }
+
+          // Subtle idle ambient fairy sparkle around wand tip
+          if (Math.random() < 0.14) {
+            spawnSparkles(fx.wandPos.x, fx.wandPos.y, 0, 0, 1);
+          }
+        }
+
+        // Expanding zero-gravity magic spell rings on click
+        for (let i = fx.wandRings.length - 1; i >= 0; i--) {
+          const ring = fx.wandRings[i];
+          ring.r += 2.2;
+          ring.life -= 0.032;
+          if (ring.life <= 0) {
+            fx.wandRings.splice(i, 1);
+            continue;
+          }
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(0, ring.life * 0.78);
+          cCtx.strokeStyle = isDark ? '#FFE49E' : '#D99B2B';
+          cCtx.shadowBlur = 12;
+          cCtx.shadowColor = 'rgba(255, 224, 138, 0.85)';
+          cCtx.lineWidth = 1.6;
+          cCtx.beginPath();
+          cCtx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+          cCtx.stroke();
+          cCtx.restore();
+        }
 
         // Age comet ribbon points (shown in meteor mode)
         for (let i = fx.cursorTrail.length - 1; i >= 0; i--) {
@@ -1001,7 +1159,24 @@
           }
 
           cCtx.save();
-          if (p.kind === 'meteor') {
+          if (p.kind === 'wand-spark') {
+            // Pure weightless hovering shimmer (zero gravity)
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+            const shimmer = 0.4 + 0.6 * Math.abs(Math.sin(p.twinklePhase));
+            cCtx.globalAlpha = Math.max(0, p.life * shimmer);
+            cCtx.shadowBlur = isDark ? 12 : 7;
+            cCtx.shadowColor = isDark ? p.color : '#E0A12C';
+            cCtx.fillStyle = isDark ? p.color : (p.color === '#FFFFFF' ? '#F5C44E' : p.color);
+            if (p.isStar) {
+              const r = p.size * (0.65 + 0.35 * p.life);
+              drawFourPointStar(cCtx, p.x, p.y, r * 1.65, r * 0.42, p.rot);
+            } else {
+              cCtx.beginPath();
+              cCtx.arc(p.x, p.y, p.size * 0.45 * p.life, 0, Math.PI * 2);
+              cCtx.fill();
+            }
+          } else if (p.kind === 'meteor') {
             const shimmer = 0.45 + 0.55 * Math.abs(Math.sin(p.twinklePhase));
             cCtx.globalAlpha = Math.max(0, p.life * shimmer);
             cCtx.shadowBlur = isDark ? 10 : 6;
@@ -1045,10 +1220,15 @@
           }
           cCtx.restore();
         }
+
+        // Draw the Magic Wand on top so its crystal star stays crisp and gleaming
+        if (state.cursorEffect === 'wand' && fx.wandPos) {
+          drawMagicWand(cCtx, fx.wandPos.x + 12, fx.wandPos.y + 12, fx.wandTilt, ts);
+        }
       }
     }
 
-    if (showStars || showTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0) {
+    if (showStars || showTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0 || fx.wandRings.length > 0) {
       fx.rafId = requestAnimationFrame(stepFx);
     } else {
       fx.rafId = null;
@@ -1075,7 +1255,12 @@
       const dy = prev ? y - prev.y : 0;
       const dist = Math.hypot(dx, dy);
 
-      if (state.cursorEffect === 'meteor') {
+      if (state.cursorEffect === 'wand') {
+        fx.wandTarget = { x, y };
+        if (dist > 6) {
+          spawnSparkles(x + 12, y + 12, 0, 0, Math.min(3, Math.max(1, Math.floor(dist / 16))));
+        }
+      } else if (state.cursorEffect === 'meteor') {
         fx.cursorTrail.push({ x, y, vy: 0.08, age: 0 });
         if (fx.cursorTrail.length > 26) fx.cursorTrail.shift();
         if (dist > 3) {
@@ -1097,7 +1282,13 @@
 
     window.addEventListener('pointerdown', (e) => {
       if (state.cursorEffect === 'off') return;
-      spawnSparkles(e.clientX, e.clientY, 0, -1.2, state.cursorEffect === 'meteor' ? 9 : 5);
+      if (state.cursorEffect === 'wand') {
+        fx.wandTarget = { x: e.clientX, y: e.clientY };
+        fx.wandRings.push({ x: e.clientX + 12, y: e.clientY + 12, r: 6, life: 1 });
+        spawnSparkles(e.clientX + 12, e.clientY + 12, 0, 0, 10);
+      } else {
+        spawnSparkles(e.clientX, e.clientY, 0, -1.2, state.cursorEffect === 'meteor' ? 9 : 5);
+      }
       updateStarEffectsState();
     }, { passive: true });
   }
@@ -3011,6 +3202,14 @@
         state.cursorEffect = btn.dataset.pickCursor;
         fx.cursorTrail = [];
         fx.sparkles = [];
+        fx.wandRings = [];
+        if (state.cursorEffect === 'wand' && fx.lastPointer) {
+          fx.wandTarget = { ...fx.lastPointer };
+          fx.wandPos = { ...fx.lastPointer };
+        } else if (state.cursorEffect !== 'wand') {
+          fx.wandPos = null;
+          fx.wandTarget = null;
+        }
         applyAppearance();
         renderThemeModal();
         const info = CURSOR_EFFECTS.find(c => c.id === state.cursorEffect);
