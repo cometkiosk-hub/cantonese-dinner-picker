@@ -1171,7 +1171,7 @@
     const medSlots = getSelectedMedicineSlots();
 
     const lines = [
-      `🍽️ 今日工作與晚餐清單 / Today's Schedule & Dinner`,
+      `🍽️ 米令的每日餐單 / Daily Menu & Schedule`,
       `📅 日期 Date: ${state.dinnerDate}`,
       ...(dishes.length > 0 ? [`👨‍👩‍👧 人數 People: ${state.people} 位 / ${state.people} pax`] : [])
     ];
@@ -1335,7 +1335,7 @@
     els.helperCardContent.innerHTML = `
       <div class="helper-banner">
         <div>
-          <h3>今晚晚餐菜單 · Tonight's Dinner</h3>
+          <h3>米令的每日餐單 · Daily Menu</h3>
           <p>請準備以下菜式 · Please prepare the following dishes</p>
         </div>
         <div class="helper-meta-badges">
