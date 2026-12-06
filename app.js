@@ -1,0 +1,2082 @@
+(() => {
+  const STORAGE_KEYS = {
+    customDishes: 'hk_dinner_custom_dishes_v1',
+    photoOverrides: 'hk_dinner_photo_overrides_v1',
+    favorites: 'hk_dinner_favorites_v1',
+    history: 'hk_dinner_history_v1',
+    draft: 'hk_dinner_draft_v1',
+    appearance: 'hk_dinner_appearance_v1',
+    storePrefs: 'hk_dinner_store_prefs_v1',
+    customRestock: 'hk_dinner_custom_restock_v1'
+  };
+
+  const THEMES = [
+    { id: 'starry', zh: '🌌 璀璨星空', en: 'Starry Night', swatches: ['#080D1F', '#5B7CFA', '#FFD875'] },
+    { id: 'warm', zh: '暖木家常', en: 'Warm Kitchen', swatches: ['#FAF6F0', '#C84B31', '#2A6F4E'] },
+    { id: 'celadon', zh: '青瓷茶居', en: 'Celadon Jade', swatches: ['#F1F6F3', '#227359', '#499E80'] },
+    { id: 'hk-cafe', zh: '港式茶記', en: 'Retro HK Cafe', swatches: ['#FBF6EA', '#1C7258', '#C98223'] },
+    { id: 'blush', zh: '溫柔蜜桃', en: 'Sakura Blush', swatches: ['#FDF5F5', '#C84B68', '#E88B8C'] },
+    { id: 'minimal', zh: '極簡北歐', en: 'Minimal Slate', swatches: ['#F4F6F9', '#3657C7', '#1A2230'] },
+    { id: 'night', zh: '深夜食堂', en: 'Night Kitchen', swatches: ['#171A18', '#222724', '#E27756'] }
+  ];
+
+  const BG_PATTERNS = [
+    { id: 'starry-sky', zh: '🌌 閃爍星空', en: 'Twinkling Stars' },
+    { id: 'warm-glow', zh: '✨ 柔光漸層', en: 'Soft Glow' },
+    { id: 'solid', zh: '🧼 素雅純色', en: 'Clean Solid' },
+    { id: 'dots', zh: '⚪ 和紙波點', en: 'Soft Dots' },
+    { id: 'grid', zh: '🪟 廚房磚格', en: 'Kitchen Tile' },
+    { id: 'gingham', zh: '🧺 餐布斜紋', en: 'Tablecloth' }
+  ];
+
+  const savedAppearance = loadJSON(STORAGE_KEYS.appearance, {
+    theme: 'starry',
+    bg: 'starry-sky',
+    meteorTrail: true
+  });
+
+  // App state
+  const state = {
+    category: 'all',
+    search: '',
+    onlyHomeMenu: false,
+    onlyFavorites: false,
+    selectedIds: [],
+    selectedNotes: ['less-oil'],
+    customNote: '',
+    people: 3,
+    dinnerDate: getTodayISO(),
+    theme: savedAppearance.theme || 'starry',
+    bgPattern: savedAppearance.bg || 'starry-sky',
+    meteorTrail: savedAppearance.meteorTrail !== undefined ? Boolean(savedAppearance.meteorTrail) : true,
+    customDishes: loadJSON(STORAGE_KEYS.customDishes, []),
+    photoOverrides: loadJSON(STORAGE_KEYS.photoOverrides, {}),
+    storePrefs: loadJSON(STORAGE_KEYS.storePrefs, {}),
+    customRestockItems: loadJSON(STORAGE_KEYS.customRestock, []),
+    selectedRestockIds: [],
+    pickupMode: 'none', // 'none' | '17:00' | '17:30' | 'custom'
+    pickupCustomTime: '16:30',
+    medicineTimes: [], // ['breakfast', 'after-school', 'after-dinner']
+    medicineNote: '',
+    shoppingChecks: {},
+    extraShopItems: [],
+    favorites: loadJSON(STORAGE_KEYS.favorites, ['steamed-ma-yau', 'steamed-pork-patty', 'pan-fried-salmon', 'double-boiled-lean-pork-soup']),
+    history: loadJSON(STORAGE_KEYS.history, []),
+    uploadedPhotoDataUrl: ''
+  };
+
+  // Restore draft selection if saved today
+  const savedDraft = loadJSON(STORAGE_KEYS.draft, null);
+  if (savedDraft) {
+    if (Array.isArray(savedDraft.selectedIds)) state.selectedIds = savedDraft.selectedIds;
+    if (Array.isArray(savedDraft.selectedNotes)) state.selectedNotes = savedDraft.selectedNotes;
+    if (typeof savedDraft.customNote === 'string') state.customNote = savedDraft.customNote;
+    if (typeof savedDraft.people === 'number') state.people = savedDraft.people;
+    if (savedDraft.shoppingChecks && typeof savedDraft.shoppingChecks === 'object') {
+      state.shoppingChecks = savedDraft.shoppingChecks;
+    }
+    if (Array.isArray(savedDraft.extraShopItems)) {
+      state.extraShopItems = savedDraft.extraShopItems;
+    }
+    if (Array.isArray(savedDraft.selectedRestockIds)) {
+      state.selectedRestockIds = savedDraft.selectedRestockIds;
+    }
+    if (typeof savedDraft.pickupMode === 'string') {
+      state.pickupMode = savedDraft.pickupMode;
+    }
+    if (typeof savedDraft.pickupCustomTime === 'string') {
+      state.pickupCustomTime = savedDraft.pickupCustomTime;
+    }
+    if (Array.isArray(savedDraft.medicineTimes)) {
+      state.medicineTimes = savedDraft.medicineTimes;
+    }
+    if (typeof savedDraft.medicineNote === 'string') {
+      state.medicineNote = savedDraft.medicineNote;
+    }
+  }
+
+  // DOM references
+  const els = {
+    categoryTabs: document.getElementById('categoryTabs'),
+    searchInput: document.getElementById('searchInput'),
+    dishGrid: document.getElementById('dishGrid'),
+    dishCountLabel: document.getElementById('dishCountLabel'),
+    emptyState: document.getElementById('emptyState'),
+    btnResetFilters: document.getElementById('btnResetFilters'),
+    btnToggleHomeFilter: document.getElementById('btnToggleHomeFilter'),
+    btnToggleFavFilter: document.getElementById('btnToggleFavFilter'),
+    selectedBadge: document.getElementById('selectedBadge'),
+    selectedList: document.getElementById('selectedList'),
+    dinnerDate: document.getElementById('dinnerDate'),
+    peopleCount: document.getElementById('peopleCount'),
+    btnPeopleMinus: document.getElementById('btnPeopleMinus'),
+    btnPeoplePlus: document.getElementById('btnPeoplePlus'),
+    quickNotesGrid: document.getElementById('quickNotesGrid'),
+    customNoteInput: document.getElementById('customNoteInput'),
+    shoppingPreview: document.getElementById('shoppingPreview'),
+    shoppingCountLabel: document.getElementById('shoppingCountLabel'),
+    shoppingGroups: document.getElementById('shoppingGroups'),
+    btnOpenRestockFromSidebar: document.getElementById('btnOpenRestockFromSidebar'),
+    btnShopSelectMains: document.getElementById('btnShopSelectMains'),
+    btnShopSelectNone: document.getElementById('btnShopSelectNone'),
+    extraShopStore: document.getElementById('extraShopStore'),
+    extraShopInput: document.getElementById('extraShopInput'),
+    btnAddExtraShop: document.getElementById('btnAddExtraShop'),
+    btnRestock: document.getElementById('btnRestock'),
+    restockHeaderBadge: document.getElementById('restockHeaderBadge'),
+    restockModal: document.getElementById('restockModal'),
+    restockModalCount: document.getElementById('restockModalCount'),
+    restockGroupsGrid: document.getElementById('restockGroupsGrid'),
+    restockAddGroup: document.getElementById('restockAddGroup'),
+    restockAddInput: document.getElementById('restockAddInput'),
+    btnAddCustomRestock: document.getElementById('btnAddCustomRestock'),
+    btnClearRestock: document.getElementById('btnClearRestock'),
+    btnRestockCopy: document.getElementById('btnRestockCopy'),
+    btnRestockWhatsApp: document.getElementById('btnRestockWhatsApp'),
+    pickupOptions: document.getElementById('pickupOptions'),
+    customPickupWrap: document.getElementById('customPickupWrap'),
+    customPickupInput: document.getElementById('customPickupInput'),
+    medicineOptions: document.getElementById('medicineOptions'),
+    medicineNoteInput: document.getElementById('medicineNoteInput'),
+    btnHelperView: document.getElementById('btnHelperView'),
+    btnWhatsApp: document.getElementById('btnWhatsApp'),
+    btnCopyText: document.getElementById('btnCopyText'),
+    btnClearMenu: document.getElementById('btnClearMenu'),
+    menuSidebar: document.getElementById('menuSidebar'),
+    drawerBackdrop: document.getElementById('drawerBackdrop'),
+    btnCloseMobileDrawer: document.getElementById('btnCloseMobileDrawer'),
+    mobileBarOpenBtn: document.getElementById('mobileBarOpenBtn'),
+    mobileBarAction: document.getElementById('mobileBarAction'),
+    mobileBadge: document.getElementById('mobileBadge'),
+    mobileBarTitle: document.getElementById('mobileBarTitle'),
+    mobileBarSub: document.getElementById('mobileBarSub'),
+    helperModal: document.getElementById('helperModal'),
+    helperCardContent: document.getElementById('helperCardContent'),
+    btnHelperWhatsApp: document.getElementById('btnHelperWhatsApp'),
+    btnHelperCopy: document.getElementById('btnHelperCopy'),
+    btnHelperPrint: document.getElementById('btnHelperPrint'),
+    detailModal: document.getElementById('detailModal'),
+    detailModalContent: document.getElementById('detailModalContent'),
+    addDishModal: document.getElementById('addDishModal'),
+    btnAddDish: document.getElementById('btnAddDish'),
+    addDishForm: document.getElementById('addDishForm'),
+    inputPhoto: document.getElementById('inputPhoto'),
+    photoPreviewWrap: document.getElementById('photoPreviewWrap'),
+    photoPreviewImg: document.getElementById('photoPreviewImg'),
+    btnRemovePhoto: document.getElementById('btnRemovePhoto'),
+    historyModal: document.getElementById('historyModal'),
+    btnHistory: document.getElementById('btnHistory'),
+    historyList: document.getElementById('historyList'),
+    themeModal: document.getElementById('themeModal'),
+    btnTheme: document.getElementById('btnTheme'),
+    themePaletteGrid: document.getElementById('themePaletteGrid'),
+    bgPatternGrid: document.getElementById('bgPatternGrid'),
+    toggleMeteorTrail: document.getElementById('toggleMeteorTrail'),
+    starfieldCanvas: document.getElementById('starfieldCanvas'),
+    cursorTrailCanvas: document.getElementById('cursorTrailCanvas'),
+    toast: document.getElementById('toast')
+  };
+
+  function getTodayISO() {
+    const d = new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (err) {
+      console.warn('Storage save failed:', err);
+    }
+  }
+
+  function saveDraft() {
+    saveJSON(STORAGE_KEYS.draft, {
+      selectedIds: state.selectedIds,
+      selectedNotes: state.selectedNotes,
+      customNote: state.customNote,
+      people: state.people,
+      shoppingChecks: state.shoppingChecks,
+      extraShopItems: state.extraShopItems,
+      selectedRestockIds: state.selectedRestockIds,
+      pickupMode: state.pickupMode,
+      pickupCustomTime: state.pickupCustomTime,
+      medicineTimes: state.medicineTimes,
+      medicineNote: state.medicineNote
+    });
+  }
+
+  // ===== Cha Cha Schedule & Medicine Helpers =====
+  const MEDICINE_SLOTS = [
+    { id: 'breakfast', icon: '🌅', zh: '早餐', en: 'Breakfast' },
+    { id: 'after-school', icon: '🎒', zh: '放學後', en: 'After school' },
+    { id: 'after-dinner', icon: '🍽️', zh: '晚餐後', en: 'After dinner' }
+  ];
+
+  function formatTime12h(hhmm) {
+    if (!hhmm || !hhmm.includes(':')) return hhmm || '';
+    const [hStr, mStr] = hhmm.split(':');
+    let h = parseInt(hStr, 10);
+    if (Number.isNaN(h)) return hhmm;
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${mStr} ${suffix}`;
+  }
+
+  function getChaChaPickupLabel() {
+    if (state.pickupMode === '17:00') return { zh: '下午 5:00', en: '5:00 PM' };
+    if (state.pickupMode === '17:30') return { zh: '下午 5:30', en: '5:30 PM' };
+    if (state.pickupMode === 'custom' && state.pickupCustomTime) {
+      const t12 = formatTime12h(state.pickupCustomTime);
+      return { zh: state.pickupCustomTime, en: t12 };
+    }
+    return null;
+  }
+
+  function getSelectedMedicineSlots() {
+    return MEDICINE_SLOTS.filter(s => state.medicineTimes.includes(s.id));
+  }
+
+  function hasChaChaInstructions() {
+    return Boolean(getChaChaPickupLabel()) || state.medicineTimes.length > 0;
+  }
+
+  function renderChaChaControls() {
+    if (!els.pickupOptions || !els.medicineOptions) return;
+
+    els.pickupOptions.querySelectorAll('[data-pickup]').forEach(btn => {
+      const active = btn.dataset.pickup === state.pickupMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    els.customPickupWrap.classList.toggle('hidden', state.pickupMode !== 'custom');
+    if (els.customPickupInput.value !== state.pickupCustomTime) {
+      els.customPickupInput.value = state.pickupCustomTime;
+    }
+
+    els.medicineOptions.querySelectorAll('[data-med]').forEach(btn => {
+      const active = state.medicineTimes.includes(btn.dataset.med);
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const hasMed = state.medicineTimes.length > 0;
+    els.medicineNoteInput.classList.toggle('hidden', !hasMed);
+    if (els.medicineNoteInput.value !== state.medicineNote) {
+      els.medicineNoteInput.value = state.medicineNote;
+    }
+  }
+
+  function getAllDishes() {
+    return [...state.customDishes, ...window.DEFAULT_DISHES].map(d => (
+      state.photoOverrides[d.id] ? { ...d, image: state.photoOverrides[d.id] } : d
+    ));
+  }
+
+  function getDishById(id) {
+    return getAllDishes().find(d => d.id === id);
+  }
+
+  function getCategoryInfo(catId) {
+    return window.CATEGORIES.find(c => c.id === catId) || { zh: '家常菜', en: 'Home Dish', icon: '🍽️' };
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2500);
+  }
+
+  // ===== Theme & Background =====
+  function applyAppearance() {
+    if (state.theme === 'warm') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', state.theme);
+    }
+    document.body.setAttribute('data-bg', state.bgPattern);
+    const themeColorMap = {
+      starry: '#080D1F',
+      warm: '#FAF6F0',
+      celadon: '#F1F6F3',
+      'hk-cafe': '#FBF6EA',
+      blush: '#FDF5F5',
+      minimal: '#F4F6F9',
+      night: '#171A18'
+    };
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', themeColorMap[state.theme] || '#080D1F');
+    }
+    saveJSON(STORAGE_KEYS.appearance, {
+      theme: state.theme,
+      bg: state.bgPattern,
+      meteorTrail: state.meteorTrail
+    });
+    if (els.toggleMeteorTrail) {
+      els.toggleMeteorTrail.checked = state.meteorTrail;
+    }
+    updateStarEffectsState();
+  }
+
+  function renderThemeModal() {
+    els.themePaletteGrid.innerHTML = THEMES.map(t => `
+      <button class="theme-card ${state.theme === t.id ? 'active' : ''}" type="button" data-pick-theme="${t.id}">
+        <span class="theme-swatch">${t.swatches.map(c => `<span style="background:${c}"></span>`).join('')}</span>
+        <span>
+          <strong>${t.zh}</strong>
+          <small>${t.en}</small>
+        </span>
+      </button>
+    `).join('');
+
+    els.bgPatternGrid.innerHTML = BG_PATTERNS.map(b => `
+      <button class="bg-choice ${state.bgPattern === b.id ? 'active' : ''}" type="button" data-pick-bg="${b.id}">
+        <strong>${b.zh}</strong>
+        <small>${b.en}</small>
+      </button>
+    `).join('');
+
+    if (els.toggleMeteorTrail) {
+      els.toggleMeteorTrail.checked = state.meteorTrail;
+    }
+  }
+
+  // ===== Starfield + Sparkling Meteor Cursor Trail (with Light Gravity) =====
+  const fx = {
+    rafId: null,
+    w: window.innerWidth,
+    h: window.innerHeight,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    stars: [],
+    bgMeteors: [],
+    cursorTrail: [],
+    sparkles: [],
+    lastPointer: null,
+    lastBgMeteorAt: 0
+  };
+
+  function resizeFxCanvases() {
+    fx.w = window.innerWidth;
+    fx.h = window.innerHeight;
+    fx.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    [els.starfieldCanvas, els.cursorTrailCanvas].forEach(c => {
+      if (!c) return;
+      c.width = Math.floor(fx.w * fx.dpr);
+      c.height = Math.floor(fx.h * fx.dpr);
+    });
+
+    // Rebuild twinkling stars proportional to screen size
+    const starCount = Math.min(180, Math.max(85, Math.floor((fx.w * fx.h) / 9500)));
+    fx.stars = Array.from({ length: starCount }, () => ({
+      x: Math.random() * fx.w,
+      y: Math.random() * fx.h,
+      r: 0.6 + Math.random() * 1.7,
+      baseAlpha: 0.25 + Math.random() * 0.65,
+      twinkleSpeed: 0.015 + Math.random() * 0.035,
+      phase: Math.random() * Math.PI * 2,
+      hue: Math.random() < 0.25 ? '#FFE7A3' : (Math.random() < 0.5 ? '#B8D4FF' : '#FFFFFF')
+    }));
+  }
+
+  function isStarfieldVisible() {
+    return state.theme === 'starry' || state.bgPattern === 'starry-sky';
+  }
+
+  function drawFourPointStar(ctx, x, y, outerR, innerR, rotation) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const angle = (i * Math.PI) / 4;
+      const px = Math.cos(angle) * r;
+      const py = Math.sin(angle) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function spawnSparkles(x, y, vx, vy, count) {
+    const palette = ['#FFFFFF', '#FFF1B8', '#FFD77A', '#B5D6FF', '#DFC6FF'];
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.25 + Math.random() * 1.15;
+      fx.sparkles.push({
+        x: x + (Math.random() - 0.5) * 8,
+        y: y + (Math.random() - 0.5) * 8,
+        vx: vx * 0.16 + Math.cos(angle) * speed,
+        vy: vy * 0.16 + Math.sin(angle) * speed - 0.25,
+        gravity: 0.038 + Math.random() * 0.028, // Gentle light gravity drift
+        life: 1,
+        decay: 0.014 + Math.random() * 0.014,
+        size: 2.2 + Math.random() * 4.4,
+        isStar: Math.random() < 0.62,
+        rot: Math.random() * Math.PI,
+        rotSpeed: (Math.random() - 0.5) * 0.11,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.22 + Math.random() * 0.25,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+    if (fx.sparkles.length > 160) {
+      fx.sparkles.splice(0, fx.sparkles.length - 160);
+    }
+  }
+
+  function stepFx(ts) {
+    const showStars = isStarfieldVisible();
+    const showTrail = state.meteorTrail;
+
+    // 1. Render Starfield Canvas
+    if (els.starfieldCanvas) {
+      const sCtx = els.starfieldCanvas.getContext('2d');
+      sCtx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
+      sCtx.clearRect(0, 0, fx.w, fx.h);
+
+      if (showStars) {
+        const isDarkStarry = state.theme === 'starry' || state.theme === 'night';
+        fx.stars.forEach(s => {
+          s.phase += s.twinkleSpeed;
+          const twinkle = 0.45 + 0.55 * Math.sin(s.phase);
+          const alpha = s.baseAlpha * twinkle * (isDarkStarry ? 1 : 0.42);
+          sCtx.globalAlpha = alpha;
+          sCtx.fillStyle = isDarkStarry ? s.hue : '#5B7CFA';
+          if (s.r > 1.75) {
+            drawFourPointStar(sCtx, s.x, s.y, s.r * 2.1, s.r * 0.65, s.phase * 0.2);
+          } else {
+            sCtx.beginPath();
+            sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            sCtx.fill();
+          }
+        });
+
+        // Occasional distant background shooting star
+        if (isDarkStarry && ts - fx.lastBgMeteorAt > 4200 && Math.random() < 0.025) {
+          fx.lastBgMeteorAt = ts;
+          fx.bgMeteors.push({
+            x: fx.w * (0.2 + Math.random() * 0.75),
+            y: fx.h * (0.04 + Math.random() * 0.28),
+            vx: -(6 + Math.random() * 5),
+            vy: 2.5 + Math.random() * 2.4,
+            len: 70 + Math.random() * 65,
+            life: 1
+          });
+        }
+
+        for (let i = fx.bgMeteors.length - 1; i >= 0; i--) {
+          const m = fx.bgMeteors[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= 0.018;
+          if (m.life <= 0) {
+            fx.bgMeteors.splice(i, 1);
+            continue;
+          }
+          const grad = sCtx.createLinearGradient(m.x, m.y, m.x - m.vx * 11, m.y - m.vy * 11);
+          grad.addColorStop(0, `rgba(255, 248, 224, ${0.9 * m.life})`);
+          grad.addColorStop(0.45, `rgba(154, 198, 255, ${0.45 * m.life})`);
+          grad.addColorStop(1, 'rgba(154, 198, 255, 0)');
+          sCtx.globalAlpha = 1;
+          sCtx.strokeStyle = grad;
+          sCtx.lineWidth = 2.2;
+          sCtx.lineCap = 'round';
+          sCtx.beginPath();
+          sCtx.moveTo(m.x, m.y);
+          sCtx.lineTo(m.x - m.vx * 11, m.y - m.vy * 11);
+          sCtx.stroke();
+        }
+        sCtx.globalAlpha = 1;
+      }
+    }
+
+    // 2. Render Shooting-Star Cursor Trail Canvas
+    if (els.cursorTrailCanvas) {
+      const cCtx = els.cursorTrailCanvas.getContext('2d');
+      cCtx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
+      cCtx.clearRect(0, 0, fx.w, fx.h);
+
+      if (showTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0) {
+        const isDark = state.theme === 'starry' || state.theme === 'night';
+
+        // Age & apply ultra-light gravity sag to the comet ribbon points
+        for (let i = fx.cursorTrail.length - 1; i >= 0; i--) {
+          const pt = fx.cursorTrail[i];
+          pt.age += 0.055;
+          pt.vy += 0.018; // Subtle gravity sag on tail
+          pt.y += pt.vy;
+          if (pt.age >= 1) {
+            fx.cursorTrail.splice(i, 1);
+          }
+        }
+
+        // Draw luminous tapered shooting-star tail
+        if (fx.cursorTrail.length > 1) {
+          cCtx.lineCap = 'round';
+          cCtx.lineJoin = 'round';
+          for (let i = 1; i < fx.cursorTrail.length; i++) {
+            const prev = fx.cursorTrail[i - 1];
+            const curr = fx.cursorTrail[i];
+            const progress = i / fx.cursorTrail.length;
+            const alpha = Math.max(0, (1 - curr.age) * progress);
+            if (alpha <= 0.01) continue;
+
+            cCtx.save();
+            cCtx.shadowBlur = isDark ? 14 : 9;
+            cCtx.shadowColor = isDark ? 'rgba(148, 194, 255, 0.85)' : 'rgba(235, 168, 52, 0.72)';
+            cCtx.strokeStyle = isDark
+              ? `rgba(255, 245, 206, ${alpha * 0.92})`
+              : `rgba(238, 162, 46, ${alpha * 0.8})`;
+            cCtx.lineWidth = Math.max(0.8, progress * 5.2 * (1 - curr.age * 0.5));
+            cCtx.beginPath();
+            cCtx.moveTo(prev.x, prev.y);
+            cCtx.lineTo(curr.x, curr.y);
+            cCtx.stroke();
+            cCtx.restore();
+          }
+
+          // Bright meteor head star right at cursor tip
+          const head = fx.cursorTrail[fx.cursorTrail.length - 1];
+          if (head && head.age < 0.4) {
+            const headAlpha = 1 - head.age * 2.2;
+            cCtx.save();
+            cCtx.globalAlpha = Math.max(0, headAlpha);
+            cCtx.shadowBlur = 16;
+            cCtx.shadowColor = isDark ? '#FFE7A3' : '#F2A93B';
+            cCtx.fillStyle = isDark ? '#FFFFFF' : '#FFE08A';
+            drawFourPointStar(cCtx, head.x, head.y, 7.5, 2.4, ts * 0.004);
+            cCtx.restore();
+          }
+        }
+
+        // Update & draw twinkling gravity sparkles
+        for (let i = fx.sparkles.length - 1; i >= 0; i--) {
+          const p = fx.sparkles[i];
+          p.vx *= 0.985;
+          p.vy = p.vy * 0.992 + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.rotSpeed;
+          p.twinklePhase += p.twinkleSpeed;
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            fx.sparkles.splice(i, 1);
+            continue;
+          }
+
+          const shimmer = 0.45 + 0.55 * Math.abs(Math.sin(p.twinklePhase));
+          const alpha = Math.max(0, p.life * shimmer);
+
+          cCtx.save();
+          cCtx.globalAlpha = alpha;
+          cCtx.shadowBlur = isDark ? 10 : 6;
+          cCtx.shadowColor = isDark ? p.color : '#E69F2C';
+          cCtx.fillStyle = isDark ? p.color : (p.color === '#FFFFFF' ? '#F7C95B' : p.color);
+
+          if (p.isStar) {
+            const r = p.size * (0.55 + 0.45 * p.life);
+            drawFourPointStar(cCtx, p.x, p.y, r * 1.55, r * 0.42, p.rot);
+          } else {
+            cCtx.beginPath();
+            cCtx.arc(p.x, p.y, p.size * 0.45 * p.life, 0, Math.PI * 2);
+            cCtx.fill();
+          }
+          cCtx.restore();
+        }
+      }
+    }
+
+    if (showStars || showTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0) {
+      fx.rafId = requestAnimationFrame(stepFx);
+    } else {
+      fx.rafId = null;
+    }
+  }
+
+  function updateStarEffectsState() {
+    const needLoop = isStarfieldVisible() || state.meteorTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0;
+    if (needLoop && !fx.rafId) {
+      fx.rafId = requestAnimationFrame(stepFx);
+    }
+  }
+
+  function bindStarCursorEvents() {
+    window.addEventListener('resize', resizeFxCanvases);
+
+    window.addEventListener('pointermove', (e) => {
+      if (!state.meteorTrail) return;
+      const x = e.clientX;
+      const y = e.clientY;
+      const prev = fx.lastPointer;
+      const dx = prev ? x - prev.x : 0;
+      const dy = prev ? y - prev.y : 0;
+      const dist = Math.hypot(dx, dy);
+
+      fx.cursorTrail.push({ x, y, vy: 0.08, age: 0 });
+      if (fx.cursorTrail.length > 26) fx.cursorTrail.shift();
+
+      // Emit sparkling stardust proportionally to pointer speed
+      if (dist > 3) {
+        const emitCount = Math.min(4, Math.max(1, Math.floor(dist / 12)));
+        spawnSparkles(x, y, dx * 0.18, dy * 0.18, emitCount);
+      }
+
+      fx.lastPointer = { x, y };
+      updateStarEffectsState();
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (!state.meteorTrail) return;
+      spawnSparkles(e.clientX, e.clientY, 0, -1.2, 9);
+      updateStarEffectsState();
+    }, { passive: true });
+  }
+
+  // ===== Filtering =====
+  function getFilteredDishes() {
+    const q = state.search.trim().toLowerCase();
+    return getAllDishes().filter(dish => {
+      if (state.category !== 'all' && dish.category !== state.category) return false;
+      if (state.onlyHomeMenu && !dish.homeMenu) return false;
+      if (state.onlyFavorites && !state.favorites.includes(dish.id)) return false;
+      if (!q) return true;
+      const hay = [
+        dish.zh,
+        dish.en,
+        dish.methodZh,
+        dish.methodEn,
+        ...(dish.ingredients || []).map(i => `${i.zh} ${i.en}`)
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  // ===== Render Categories =====
+  function renderCategories() {
+    const allDishes = getAllDishes();
+    els.categoryTabs.innerHTML = window.CATEGORIES.map(cat => {
+      const count = cat.id === 'all'
+        ? allDishes.length
+        : allDishes.filter(d => d.category === cat.id).length;
+      const active = state.category === cat.id ? 'active' : '';
+      return `
+        <button class="cat-tab ${active}" type="button" role="tab" aria-selected="${state.category === cat.id}" data-cat="${cat.id}">
+          <span>${cat.icon} ${cat.zh}</span>
+          <span class="cat-en">${cat.en}</span>
+          <span class="cat-count">${count}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  // ===== Render Dish Grid =====
+  function renderDishGrid() {
+    const dishes = getFilteredDishes();
+    els.dishCountLabel.textContent = `顯示 ${dishes.length} 款菜式 · Showing ${dishes.length} ${dishes.length === 1 ? 'dish' : 'dishes'}`;
+
+    if (dishes.length === 0) {
+      els.dishGrid.innerHTML = '';
+      els.emptyState.classList.remove('hidden');
+      return;
+    }
+
+    els.emptyState.classList.add('hidden');
+    els.dishGrid.innerHTML = dishes.map(dish => {
+      const isSelected = state.selectedIds.includes(dish.id);
+      const selIndex = state.selectedIds.indexOf(dish.id) + 1;
+      const isFav = state.favorites.includes(dish.id);
+      const cat = getCategoryInfo(dish.category);
+      const mediaHtml = dish.image
+        ? `<img src="${escapeHtml(dish.image)}" alt="${escapeHtml(dish.zh)} ${escapeHtml(dish.en)}" loading="lazy" />`
+        : `<div class="dish-placeholder">${cat.icon}</div>`;
+
+      return `
+        <article class="dish-card ${isSelected ? 'selected' : ''}" data-dish-id="${escapeHtml(dish.id)}" tabindex="0" role="button" aria-pressed="${isSelected}">
+          <div class="dish-media">
+            ${mediaHtml}
+            <span class="method-pill">${escapeHtml(dish.methodZh || cat.zh)} · ${escapeHtml(dish.methodEn || cat.en)}</span>
+            ${dish.homeMenu ? '<span class="home-tag">🏠 屋企常食</span>' : ''}
+            <div class="card-top-right">
+              <button class="fav-btn" type="button" data-fav-id="${escapeHtml(dish.id)}" title="${isFav ? '取消最愛 Remove Favorite' : '加入最愛 Favorite'}" aria-label="Favorite">
+                ${isFav ? '❤️' : '🤍'}
+              </button>
+              <span class="select-indicator" aria-hidden="true">${isSelected ? selIndex : '✓'}</span>
+            </div>
+          </div>
+          <div class="dish-body">
+            <h3 class="dish-zh">${escapeHtml(dish.zh)}</h3>
+            <p class="dish-en">${escapeHtml(dish.en)}</p>
+            <div class="dish-footer">
+              <span class="prep-time">⏱ ${escapeHtml(dish.prepTime || '20 min')}</span>
+              <button class="info-link" type="button" data-info-id="${escapeHtml(dish.id)}">材料 · Info</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // ===== Smart Shopping List Classifier (Wet Market vs Supermarket vs Pantry) =====
+  const PANTRY_KEYWORDS = [
+    '豉油', '生抽', '老抽', '蠔油', '叉燒醬', '生粉', '冰糖', '蜜糖',
+    '鹽', '胡椒粉', '黑椒', '醋', '麻油', '白芝麻', '豆豉', '茄汁',
+    'soy sauce', 'oyster sauce', 'cornstarch', 'sugar', 'honey', 'salt',
+    'pepper', 'vinegar', 'sesame oil', 'black beans', 'char siu sauce'
+  ];
+
+  const SUPERMARKET_KEYWORDS = [
+    '三文魚', '雞中翼', '雞件', '雞扒', '雞脾', '雞胸', '雞蛋', '餃子',
+    '檸檬', '冬菇', '蝦米', '紅棗', '蜜棗', '枸杞', '清雞湯', '牛奶',
+    'salmon', 'wing', 'chicken', 'egg', 'dumpling', 'lemon', 'shiitake',
+    'dried shrimp', 'date', 'goji', 'broth', 'frozen'
+  ];
+
+  function getIngredientKey(ing) {
+    return `${ing.zh.trim()}|${ing.en.trim().toLowerCase()}`;
+  }
+
+  function classifyIngredient(ing) {
+    const key = getIngredientKey(ing);
+    const hay = `${ing.zh} ${ing.en}`.toLowerCase();
+    const isPantry = PANTRY_KEYWORDS.some(k => hay.includes(k));
+    if (state.storePrefs[key]) {
+      return { store: state.storePrefs[key], isPantry };
+    }
+    if (isPantry) {
+      return { store: 'supermarket', isPantry: true };
+    }
+    if (SUPERMARKET_KEYWORDS.some(k => hay.includes(k))) {
+      return { store: 'supermarket', isPantry: false };
+    }
+    return { store: 'market', isPantry: false };
+  }
+
+  function getShoppingPlan() {
+    const map = new Map();
+
+    // Dish ingredients
+    state.selectedIds.forEach(id => {
+      const dish = getDishById(id);
+      if (!dish || !Array.isArray(dish.ingredients)) return;
+      dish.ingredients.forEach(ing => {
+        const key = getIngredientKey(ing);
+        if (!map.has(key)) {
+          const { store, isPantry } = classifyIngredient(ing);
+          const defaultChecked = !isPantry;
+          const checked = key in state.shoppingChecks ? Boolean(state.shoppingChecks[key]) : defaultChecked;
+          map.set(key, {
+            key,
+            zh: ing.zh.trim(),
+            en: ing.en.trim(),
+            store,
+            isPantry,
+            isExtra: false,
+            checked
+          });
+        }
+      });
+    });
+
+    // User-added extra items
+    state.extraShopItems.forEach(extra => {
+      const key = extra.key;
+      const checked = key in state.shoppingChecks ? Boolean(state.shoppingChecks[key]) : true;
+      map.set(key, {
+        key,
+        zh: extra.zh,
+        en: extra.en,
+        store: state.storePrefs[key] || extra.store || 'supermarket',
+        isPantry: false,
+        isExtra: true,
+        checked
+      });
+    });
+
+    const all = Array.from(map.values());
+    const market = all.filter(i => !i.isPantry && i.store === 'market');
+    const supermarket = all.filter(i => !i.isPantry && i.store === 'supermarket');
+    const pantry = all.filter(i => i.isPantry);
+
+    // Final ordered unified "To Buy" list:
+    // Wet Market items first -> Supermarket items -> Ticked Pantry -> Ticked Household Restock
+    const buyMarket = all.filter(i => i.checked && !i.isPantry && i.store === 'market');
+    const buySupermarket = all.filter(i => i.checked && !i.isPantry && i.store === 'supermarket');
+    const buyPantry = all.filter(i => i.checked && i.isPantry);
+    const buyRestockGroups = getSelectedRestockByGroup();
+    const buyRestockFlat = buyRestockGroups.flatMap(g => g.items.map(item => ({
+      key: `restock-${item.id}`,
+      restockId: item.id,
+      zh: item.zh,
+      en: item.en,
+      isRestock: true
+    })));
+    const buyRestockCount = buyRestockFlat.length;
+
+    // Merged ordered display list (Wet Market first, then Supermarket, then Restock)
+    const orderedMainItems = [...market, ...supermarket];
+    const buyUnified = [...buyMarket, ...buySupermarket, ...buyPantry, ...buyRestockFlat];
+
+    return {
+      all,
+      market,
+      supermarket,
+      orderedMainItems,
+      pantry,
+      buyMarket,
+      buySupermarket,
+      buyPantry,
+      buyRestockGroups,
+      buyRestockFlat,
+      buyRestockCount,
+      buyUnified
+    };
+  }
+
+  // ===== Household Restock List Helpers =====
+  function getAllRestockGroups() {
+    return (window.RESTOCK_GROUPS || []).map(group => {
+      const customForGroup = state.customRestockItems.filter(c => c.groupId === group.id);
+      return {
+        ...group,
+        items: [
+          ...group.items.map(i => ({ ...i, isCustom: false })),
+          ...customForGroup.map(i => ({ ...i, isCustom: true }))
+        ]
+      };
+    });
+  }
+
+  function getSelectedRestockByGroup() {
+    return getAllRestockGroups()
+      .map(g => ({
+        ...g,
+        items: g.items.filter(i => state.selectedRestockIds.includes(i.id))
+      }))
+      .filter(g => g.items.length > 0);
+  }
+
+  function renderRestockModal() {
+    const groups = getAllRestockGroups();
+    const totalPicked = state.selectedRestockIds.length;
+    els.restockModalCount.textContent = totalPicked;
+    els.btnRestockCopy.disabled = totalPicked === 0;
+    els.btnRestockWhatsApp.disabled = totalPicked === 0;
+
+    els.restockGroupsGrid.innerHTML = groups.map(g => {
+      const pickedInGroup = g.items.filter(i => state.selectedRestockIds.includes(i.id)).length;
+      return `
+        <div class="restock-group-card">
+          <div class="restock-group-header">
+            <div>
+              <h3>${g.icon} ${escapeHtml(g.zh)}</h3>
+              <small>${escapeHtml(g.en)}</small>
+            </div>
+            <span class="restock-group-count ${pickedInGroup > 0 ? 'has-picked' : ''}">
+              ${pickedInGroup > 0 ? `已選 ${pickedInGroup}` : `${g.items.length} 項`}
+            </span>
+          </div>
+          <div class="restock-chips">
+            ${g.items.map(item => {
+              const active = state.selectedRestockIds.includes(item.id);
+              return `
+                <span class="restock-chip ${active ? 'active' : ''}">
+                  <button class="restock-chip-btn" type="button" data-restock-toggle="${escapeHtml(item.id)}" aria-pressed="${active}">
+                    <span>${active ? '☑' : '☐'} ${escapeHtml(item.zh)}</span>
+                    ${item.en && item.en !== item.zh ? `<small>${escapeHtml(item.en)}</small>` : ''}
+                  </button>
+                  ${item.isCustom ? `<button class="restock-del-btn" type="button" data-restock-del="${escapeHtml(item.id)}" title="刪除 Remove">✕</button>` : ''}
+                </span>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buildRestockOnlyMessage() {
+    const groups = getSelectedRestockByGroup();
+    const lines = [
+      `🛍️ 日常補貨購買清單 / Household Restock List`,
+      `📅 日期 Date: ${state.dinnerDate}`,
+      ``
+    ];
+    groups.forEach(g => {
+      lines.push(`【${g.icon} ${g.zh} ${g.en}】`);
+      g.items.forEach(i => {
+        lines.push(`☐ ${i.zh}${i.en && i.en !== i.zh ? ` (${i.en})` : ''}`);
+      });
+      lines.push(``);
+    });
+    lines.push(`唔該晒！Thank you! 🙏`);
+    return lines.join('\n');
+  }
+
+  function renderShoppingChip(item) {
+    return `
+      <span class="shop-item-chip ${item.checked ? 'checked' : ''} ${item.isPantry ? 'pantry-chip' : ''}">
+        <button class="shop-item-toggle" type="button" data-shop-toggle="${escapeHtml(item.key)}" aria-pressed="${item.checked}">
+          <span>${item.checked ? '☑' : '☐'} ${escapeHtml(item.zh)}</span>
+          ${item.en && item.en !== item.zh ? `<small>${escapeHtml(item.en)}</small>` : ''}
+        </button>
+        ${item.isExtra ? `<button class="shop-swap-btn" type="button" data-shop-del="${escapeHtml(item.key)}" title="刪除 Remove">✕</button>` : ''}
+      </span>
+    `;
+  }
+
+  function renderShoppingSection(plan) {
+    const totalToBuy = plan.buyUnified.length;
+    els.shoppingCountLabel.textContent = `已選 ${totalToBuy} 項要買 · ${totalToBuy} to buy`;
+
+    const mainChipsHtml = [
+      ...plan.orderedMainItems.map(renderShoppingChip),
+      ...plan.buyRestockFlat.map(item => `
+        <span class="shop-item-chip checked">
+          <button class="shop-item-toggle" type="button" data-restock-remove="${escapeHtml(item.restockId)}" title="點擊移除">
+            <span>☑ ${escapeHtml(item.zh)}</span>
+            ${item.en && item.en !== item.zh ? `<small>${escapeHtml(item.en)}</small>` : ''}
+          </button>
+          <button class="shop-swap-btn" type="button" data-restock-remove="${escapeHtml(item.restockId)}" title="移除 Remove">✕</button>
+        </span>
+      `)
+    ].join('');
+
+    const sections = [];
+
+    if (mainChipsHtml) {
+      sections.push(`
+        <div class="shop-group">
+          <div class="shop-items-wrap">
+            ${mainChipsHtml}
+          </div>
+        </div>
+      `);
+    }
+
+    if (plan.pantry.length > 0) {
+      sections.push(`
+        <div class="shop-group">
+          <div class="shop-group-title">
+            <span>🧂 屋企常備調味（唔夠先剔）· Pantry</span>
+            <small>${plan.pantry.filter(i => i.checked).length} 需補貨</small>
+          </div>
+          <div class="shop-items-wrap">
+            ${plan.pantry.map(renderShoppingChip).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    els.shoppingGroups.innerHTML = sections.join('');
+  }
+
+  // ===== Render Sidebar & Mobile Bar =====
+  function renderSidebar() {
+    const selectedDishes = state.selectedIds.map(getDishById).filter(Boolean);
+    const count = selectedDishes.length;
+    const plan = getShoppingPlan();
+    const restockCount = plan.buyRestockCount;
+
+    els.selectedBadge.textContent = count;
+    els.mobileBadge.textContent = count || restockCount;
+    els.peopleCount.textContent = state.people;
+    els.dinnerDate.value = state.dinnerDate;
+    els.customNoteInput.value = state.customNote;
+
+    if (els.restockHeaderBadge) {
+      els.restockHeaderBadge.textContent = restockCount;
+      els.restockHeaderBadge.classList.toggle('hidden', restockCount === 0);
+    }
+
+    const hasChaCha = hasChaChaInstructions();
+    const hasAnything = count > 0 || restockCount > 0 || hasChaCha;
+    els.btnHelperView.disabled = !hasAnything;
+    els.btnWhatsApp.disabled = !hasAnything;
+    els.btnCopyText.disabled = !hasAnything;
+    els.mobileBarAction.disabled = !hasAnything;
+    els.btnClearMenu.classList.toggle('hidden', !hasAnything);
+
+    renderChaChaControls();
+
+    if (count === 0) {
+      els.selectedList.innerHTML = `
+        <div class="selected-empty">
+          <div class="empty-icon">🥢</div>
+          <div>未揀選任何晚餐菜式</div>
+          <div>Tap dishes on the left or open 🛍️ 日常購買!</div>
+        </div>
+      `;
+    } else {
+      els.selectedList.innerHTML = selectedDishes.map(dish => {
+        const cat = getCategoryInfo(dish.category);
+        const thumb = dish.image
+          ? `<img class="selected-thumb" src="${escapeHtml(dish.image)}" alt="" />`
+          : `<div class="selected-thumb-placeholder">${cat.icon}</div>`;
+        return `
+          <div class="selected-item">
+            ${thumb}
+            <div class="selected-info">
+              <strong>${escapeHtml(dish.zh)}</strong>
+              <span>${escapeHtml(dish.en)}</span>
+            </div>
+            <button class="remove-item-btn" type="button" data-remove-id="${escapeHtml(dish.id)}" aria-label="移除 Remove">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (plan.all.length > 0 || restockCount > 0) {
+      els.shoppingPreview.classList.remove('hidden');
+      renderShoppingSection(plan);
+    } else {
+      els.shoppingPreview.classList.add('hidden');
+    }
+
+    if (!hasAnything) {
+      els.mobileBarTitle.textContent = '未揀餸 · No dishes yet';
+      els.mobileBarSub.textContent = '點擊菜式或用「一鍵配搭」· Tap dishes to add';
+    } else if (count > 0) {
+      const extras = [];
+      if (restockCount > 0) extras.push(`${restockCount} 日常補貨`);
+      if (hasChaCha) extras.push('👧 茶茶日程');
+      const extraHint = extras.length > 0 ? ` ＋ ${extras.join('、')}` : '';
+      els.mobileBarTitle.textContent = `已揀 ${count} 款菜式${extraHint}`;
+      els.mobileBarSub.textContent = selectedDishes.map(d => d.zh).join('、');
+    } else if (restockCount > 0) {
+      els.mobileBarTitle.textContent = `已揀 ${restockCount} 項日常補貨${hasChaCha ? ' ＋ 👧 茶茶日程' : ''}`;
+      els.mobileBarSub.textContent = plan.buyRestockGroups.flatMap(g => g.items.map(i => i.zh)).join('、');
+    } else {
+      els.mobileBarTitle.textContent = '👧 茶茶接放學／餵藥提醒';
+      const pickup = getChaChaPickupLabel();
+      const meds = getSelectedMedicineSlots();
+      const parts = [];
+      if (pickup) parts.push(`接放學 ${pickup.en}`);
+      if (meds.length > 0) parts.push(`餵藥：${meds.map(m => m.zh).join('、')}`);
+      els.mobileBarSub.textContent = parts.join(' · ');
+    }
+
+    // Quick notes
+    els.quickNotesGrid.innerHTML = window.QUICK_NOTES.map(note => {
+      const active = state.selectedNotes.includes(note.id) ? 'active' : '';
+      return `
+        <button class="note-chip ${active}" type="button" data-note-id="${note.id}">
+          ${note.zh} · ${note.en}
+        </button>
+      `;
+    }).join('');
+  }
+
+  // ===== Toggle Dish =====
+  function toggleDish(dishId) {
+    const idx = state.selectedIds.indexOf(dishId);
+    if (idx >= 0) {
+      state.selectedIds.splice(idx, 1);
+    } else {
+      state.selectedIds.push(dishId);
+    }
+    saveDraft();
+    renderDishGrid();
+    renderSidebar();
+  }
+
+  function toggleFavorite(dishId) {
+    const idx = state.favorites.indexOf(dishId);
+    if (idx >= 0) {
+      state.favorites.splice(idx, 1);
+      showToast('已從最愛移除 · Removed from favorites');
+    } else {
+      state.favorites.push(dishId);
+      showToast('❤️ 已加入最愛 · Added to favorites');
+    }
+    saveJSON(STORAGE_KEYS.favorites, state.favorites);
+    renderDishGrid();
+  }
+
+  // ===== Quick Combo Generator =====
+  function pickRandom(list, excludeIds = []) {
+    const pool = list.filter(d => !excludeIds.includes(d.id));
+    if (pool.length === 0) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function applyQuickCombo(comboType) {
+    const all = getAllDishes();
+    const meats = all.filter(d => d.category === 'meat');
+    const seafoods = all.filter(d => d.category === 'seafood');
+    const vegs = all.filter(d => d.category === 'veg');
+    const eggTofus = all.filter(d => d.category === 'egg-tofu');
+    const soups = all.filter(d => d.category === 'soup');
+
+    const picked = [];
+    const add = (dish) => { if (dish && !picked.includes(dish.id)) picked.push(dish.id); };
+
+    if (comboType === '3-1') {
+      add(pickRandom(meats, picked));
+      add(pickRandom([...seafoods, ...eggTofus], picked));
+      add(pickRandom(vegs, picked));
+      add(pickRandom(soups, picked));
+      showToast('✨ 已為你配搭「三餸一湯」· 3 Dishes + 1 Soup picked!');
+    } else if (comboType === '2-1') {
+      add(pickRandom([...meats, ...seafoods], picked));
+      add(pickRandom(vegs, picked));
+      add(pickRandom(soups, picked));
+      showToast('✨ 已為你配搭「兩餸一湯」· 2 Dishes + 1 Soup picked!');
+    } else if (comboType === '2-0') {
+      add(pickRandom([...meats, ...seafoods, ...eggTofus], picked));
+      add(pickRandom(vegs, picked));
+      showToast('✨ 已為你配搭「簡單兩餸」· 2 Easy Dishes picked!');
+    }
+
+    state.selectedIds = picked;
+    saveDraft();
+    renderDishGrid();
+    renderSidebar();
+  }
+
+  // ===== Build Bilingual Share Message =====
+  function buildBilingualMessage() {
+    const dishes = state.selectedIds.map(getDishById).filter(Boolean);
+    const plan = getShoppingPlan();
+    const activeNotes = window.QUICK_NOTES.filter(n => state.selectedNotes.includes(n.id));
+    const pickup = getChaChaPickupLabel();
+    const medSlots = getSelectedMedicineSlots();
+
+    const lines = [
+      `🍽️ 今日工作與晚餐清單 / Today's Schedule & Dinner`,
+      `📅 日期 Date: ${state.dinnerDate}`,
+      ...(dishes.length > 0 ? [`👨‍👩‍👧 人數 People: ${state.people} 位 / ${state.people} pax`] : [])
+    ];
+
+    if (pickup || medSlots.length > 0) {
+      lines.push(``);
+      lines.push(`【👧 茶茶重要日程 Cha Cha's Schedule】`);
+      if (pickup) {
+        lines.push(`🎒 接茶茶放學 Pick up Cha Cha: ${pickup.zh} (${pickup.en})`);
+      }
+      if (medSlots.length > 0) {
+        const medStr = medSlots.map(m => `${m.zh} (${m.en})`).join('、');
+        lines.push(`💊 餵藥時間 Give Medicine: ${medStr}`);
+        if (state.medicineNote.trim()) {
+          lines.push(`📝 藥物備註 Medicine Note: ${state.medicineNote.trim()}`);
+        }
+      }
+    }
+
+    if (dishes.length > 0) {
+      lines.push(``);
+      lines.push(`【今晚菜式 Dishes】`);
+      dishes.forEach((d, idx) => {
+        lines.push(`${idx + 1}. ${d.zh} — ${d.en}`);
+      });
+    }
+
+    if (plan.buyUnified.length > 0) {
+      lines.push(``);
+      lines.push(`【🛒 買餸及購買清單 Shopping List】`);
+      plan.buyUnified.forEach(i => {
+        lines.push(`☐ ${i.zh}${i.en && i.en !== i.zh ? ` (${i.en})` : ''}`);
+      });
+    } else if (dishes.length > 0) {
+      lines.push(``);
+      lines.push(`【買餸 Shopping】`);
+      lines.push(`• 屋企已有材料，唔使買餸 / All ingredients available at home`);
+    }
+
+    if (activeNotes.length > 0 || state.customNote.trim()) {
+      lines.push(``);
+      lines.push(`【備註 Notes】`);
+      activeNotes.forEach(n => {
+        lines.push(`• ${n.zh} / ${n.en}`);
+      });
+      if (state.customNote.trim()) {
+        lines.push(`• ${state.customNote.trim()}`);
+      }
+    }
+
+    lines.push(``);
+    lines.push(`唔該晒！Thank you! 🙏`);
+    return lines.join('\n');
+  }
+
+  function recordHistory() {
+    const dishes = state.selectedIds.map(getDishById).filter(Boolean);
+    if (dishes.length === 0) return;
+    const entry = {
+      id: Date.now(),
+      date: state.dinnerDate,
+      people: state.people,
+      dishIds: [...state.selectedIds],
+      dishNames: dishes.map(d => d.zh)
+    };
+    // Avoid exact duplicate at top
+    const prev = state.history[0];
+    if (prev && prev.date === entry.date && JSON.stringify(prev.dishIds) === JSON.stringify(entry.dishIds)) {
+      return;
+    }
+    state.history = [entry, ...state.history].slice(0, 20);
+    saveJSON(STORAGE_KEYS.history, state.history);
+  }
+
+  async function copyTextHelper(text, toastMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(toastMsg);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(toastMsg);
+    }
+  }
+
+  async function copyMenuText() {
+    if (state.selectedIds.length === 0 && state.selectedRestockIds.length === 0 && !hasChaChaInstructions()) return;
+    const text = buildBilingualMessage();
+    recordHistory();
+    await copyTextHelper(text, '📋 已複製中英文清單！Copied to clipboard');
+  }
+
+  function shareViaWhatsApp() {
+    if (state.selectedIds.length === 0 && state.selectedRestockIds.length === 0 && !hasChaChaInstructions()) return;
+    const text = buildBilingualMessage();
+    recordHistory();
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  // ===== Helper Visual Card Modal =====
+  function openHelperModal() {
+    const dishes = state.selectedIds.map(getDishById).filter(Boolean);
+    const plan = getShoppingPlan();
+    const pickup = getChaChaPickupLabel();
+    const medSlots = getSelectedMedicineSlots();
+    if (dishes.length === 0 && plan.buyRestockCount === 0 && !pickup && medSlots.length === 0) return;
+    recordHistory();
+
+    const activeNotes = window.QUICK_NOTES.filter(n => state.selectedNotes.includes(n.id));
+    const allNoteLines = [
+      ...activeNotes.map(n => `${n.zh} · ${n.en}`),
+      ...(state.customNote.trim() ? [state.customNote.trim()] : [])
+    ];
+
+    const chaChaCardHtml = (pickup || medSlots.length > 0) ? `
+      <div class="helper-chacha-card">
+        <h4>👧 茶茶重要日程與餵藥提醒 · Cha Cha's Pickup &amp; Medicine</h4>
+        <div class="helper-chacha-grid">
+          ${pickup ? `
+            <div class="helper-chacha-item">
+              <div class="hc-label">🎒 接茶茶放學 · Pick up Cha Cha</div>
+              <div class="hc-time">${escapeHtml(pickup.en)} <small style="font-size:0.86rem;font-weight:600;">(${escapeHtml(pickup.zh)})</small></div>
+            </div>
+          ` : ''}
+          ${medSlots.length > 0 ? `
+            <div class="helper-chacha-item">
+              <div class="hc-label">💊 餵藥時間（餵完可勾選）· Give Medicine</div>
+              <div class="helper-med-checks">
+                ${medSlots.map(m => `
+                  <label class="check-row" style="padding:5px 9px;">
+                    <input type="checkbox" />
+                    <span>${m.icon} <strong>${escapeHtml(m.zh)}</strong> <small>${escapeHtml(m.en)}</small></span>
+                  </label>
+                `).join('')}
+              </div>
+              ${state.medicineNote.trim() ? `<p class="helper-med-note">📝 ${escapeHtml(state.medicineNote.trim())}</p>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    ` : '';
+
+    const shoppingBodyHtml = plan.buyUnified.length > 0
+      ? `
+        <div class="checklist">
+          ${plan.buyUnified.map((ing, idx) => `
+            <label class="check-row" data-check-row="${idx}">
+              <input type="checkbox" />
+              <span><strong>${escapeHtml(ing.zh)}</strong>${ing.en && ing.en !== ing.zh ? `<br /><small>${escapeHtml(ing.en)}</small>` : ''}</span>
+            </label>
+          `).join('')}
+        </div>
+      `
+      : '<p style="color:var(--text-muted);font-size:0.86rem;">屋企已有材料，今日唔使買餸 · No items to buy today</p>';
+
+    els.helperCardContent.innerHTML = `
+      <div class="helper-banner">
+        <div>
+          <h3>今晚晚餐菜單 · Tonight's Dinner</h3>
+          <p>請準備以下菜式 · Please prepare the following dishes</p>
+        </div>
+        <div class="helper-meta-badges">
+          <span class="helper-badge">📅 ${escapeHtml(state.dinnerDate)}</span>
+          <span class="helper-badge">👨‍👩‍👧 ${state.people} 人 / ${state.people} pax</span>
+          <span class="helper-badge">🍽️ ${dishes.length} 款 / ${dishes.length} dishes</span>
+        </div>
+      </div>
+
+      ${chaChaCardHtml}
+
+      ${dishes.length > 0 ? `
+        <div class="helper-dishes-grid">
+          ${dishes.map((d, idx) => {
+            const cat = getCategoryInfo(d.category);
+            const imgHtml = d.image
+              ? `<img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.zh)}" />`
+              : `<div class="dish-placeholder" style="aspect-ratio:4/3;">${cat.icon}</div>`;
+            return `
+              <div class="helper-dish-card">
+                ${imgHtml}
+                <div class="helper-dish-info">
+                  <p class="h-zh">${idx + 1}. ${escapeHtml(d.zh)}</p>
+                  <p class="h-en">${escapeHtml(d.en)}</p>
+                  ${d.tipZh ? `<p class="h-tip">${escapeHtml(d.tipZh)}</p>` : ''}
+                  ${d.tipEn ? `<p class="h-tip">${escapeHtml(d.tipEn)}</p>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+
+      <div class="helper-section-grid">
+        <div class="helper-box">
+          <h4>🛒 買餸及購買清單 · Shopping Checklist (${plan.buyUnified.length})</h4>
+          ${shoppingBodyHtml}
+        </div>
+
+        <div class="helper-box">
+          <h4>📝 特別備註 · Special Notes</h4>
+          ${allNoteLines.length > 0 ? `
+            <ul class="helper-notes-list">
+              ${allNoteLines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}
+            </ul>
+          ` : '<p style="color:var(--text-muted);font-size:0.86rem;">沒有特別備註 · No special notes</p>'}
+        </div>
+      </div>
+    `;
+
+    openModal('helperModal');
+    closeMobileDrawer();
+  }
+
+  // ===== Dish Detail Modal =====
+  function openDetailModal(dishId) {
+    const dish = getDishById(dishId);
+    if (!dish) return;
+    const cat = getCategoryInfo(dish.category);
+    const isSelected = state.selectedIds.includes(dish.id);
+    const isCustom = state.customDishes.some(d => d.id === dish.id);
+
+    const heroHtml = dish.image
+      ? `<img class="detail-hero" src="${escapeHtml(dish.image)}" alt="${escapeHtml(dish.zh)}" />`
+      : `<div class="detail-hero dish-placeholder">${cat.icon}</div>`;
+
+    els.detailModalContent.innerHTML = `
+      ${heroHtml}
+      <div class="detail-body">
+        <h2>${escapeHtml(dish.zh)}</h2>
+        <p class="detail-en">${escapeHtml(dish.en)}</p>
+        <div class="detail-meta-row">
+          <span class="meta-tag">${cat.icon} ${cat.zh} · ${cat.en}</span>
+          <span class="meta-tag">🔥 ${escapeHtml(dish.methodZh || '家常')} · ${escapeHtml(dish.methodEn || 'Home-style')}</span>
+          <span class="meta-tag">⏱ ${escapeHtml(dish.prepTime || '20 min')}</span>
+        </div>
+
+        ${(dish.tipZh || dish.tipEn) ? `
+          <div class="detail-tip-box">
+            ${dish.tipZh ? `<p><strong>煮法貼士：</strong>${escapeHtml(dish.tipZh)}</p>` : ''}
+            ${dish.tipEn ? `<p><strong>Cooking Tip:</strong> ${escapeHtml(dish.tipEn)}</p>` : ''}
+          </div>
+        ` : ''}
+
+        <div class="block-title">
+          <span>🥬 主要材料</span>
+          <small>Key Ingredients</small>
+        </div>
+        <div class="detail-ing-list">
+          ${(dish.ingredients || []).map(ing => `
+            <span class="detail-ing-pill">${escapeHtml(ing.zh)} · ${escapeHtml(ing.en)}</span>
+          `).join('') || '<span style="color:var(--text-muted);font-size:0.84rem;">未填寫材料 · Not listed</span>'}
+        </div>
+
+        <div class="detail-footer">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label class="detail-photo-upload">
+              📷 更換實物相 Upload Photo
+              <input type="file" accept="image/*" data-override-photo="${escapeHtml(dish.id)}" style="display:none;" />
+            </label>
+            ${isCustom ? `<button class="btn-text-danger" type="button" data-delete-custom="${escapeHtml(dish.id)}">刪除 Delete</button>` : ''}
+          </div>
+          <button class="btn ${isSelected ? 'btn-outline' : 'btn-primary'}" type="button" data-detail-toggle="${escapeHtml(dish.id)}">
+            ${isSelected ? '✓ 已加入清單（點擊移除）Remove' : '＋ 加入今晚菜單 Add to Menu'}
+          </button>
+        </div>
+      </div>
+    `;
+
+    openModal('detailModal');
+  }
+
+  // ===== History Modal =====
+  function openHistoryModal() {
+    if (state.history.length === 0) {
+      els.historyList.innerHTML = `
+        <div class="selected-empty">
+          <div class="empty-icon">📅</div>
+          <div>暫時未有歷史記錄</div>
+          <div>No recent dinner menus yet. Share or open a Helper Card to save!</div>
+        </div>
+      `;
+    } else {
+      els.historyList.innerHTML = state.history.map(item => `
+        <div class="history-card">
+          <div>
+            <div class="history-date">📅 ${escapeHtml(item.date)} · ${item.people} 人 / pax</div>
+            <div class="history-dishes">${escapeHtml(item.dishNames.join('、'))}</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" data-reuse-history="${item.id}">
+            重用 Reuse
+          </button>
+        </div>
+      `).join('');
+    }
+    openModal('historyModal');
+  }
+
+  // ===== Modal Helpers =====
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+    const anyOpen = document.querySelector('.modal:not(.hidden)');
+    if (!anyOpen) document.body.style.overflow = '';
+  }
+
+  function openMobileDrawer() {
+    els.menuSidebar.classList.add('open');
+    els.drawerBackdrop.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMobileDrawer() {
+    els.menuSidebar.classList.remove('open');
+    els.drawerBackdrop.classList.add('hidden');
+    if (!document.querySelector('.modal:not(.hidden)')) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  // ===== Compress Uploaded Photo via Canvas =====
+  function handlePhotoUpload(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 640;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        state.uploadedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        els.photoPreviewImg.src = state.uploadedPhotoDataUrl;
+        els.photoPreviewWrap.classList.remove('hidden');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ===== Event Bindings =====
+  function bindEvents() {
+    // Category tabs
+    els.categoryTabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('.cat-tab');
+      if (!tab) return;
+      state.category = tab.dataset.cat;
+      renderCategories();
+      renderDishGrid();
+    });
+
+    // Quick combos
+    document.querySelectorAll('[data-combo]').forEach(btn => {
+      btn.addEventListener('click', () => applyQuickCombo(btn.dataset.combo));
+    });
+
+    // Home daily menu filter
+    els.btnToggleHomeFilter.addEventListener('click', () => {
+      state.onlyHomeMenu = !state.onlyHomeMenu;
+      els.btnToggleHomeFilter.classList.toggle('active', state.onlyHomeMenu);
+      els.btnToggleHomeFilter.setAttribute('aria-pressed', String(state.onlyHomeMenu));
+      renderDishGrid();
+    });
+
+    // Favorites filter
+    els.btnToggleFavFilter.addEventListener('click', () => {
+      state.onlyFavorites = !state.onlyFavorites;
+      els.btnToggleFavFilter.classList.toggle('active', state.onlyFavorites);
+      els.btnToggleFavFilter.setAttribute('aria-pressed', String(state.onlyFavorites));
+      renderDishGrid();
+    });
+
+    // Search
+    els.searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderDishGrid();
+    });
+
+    // Reset filters
+    els.btnResetFilters.addEventListener('click', () => {
+      state.category = 'all';
+      state.search = '';
+      state.onlyHomeMenu = false;
+      state.onlyFavorites = false;
+      els.searchInput.value = '';
+      els.btnToggleHomeFilter.classList.remove('active');
+      els.btnToggleFavFilter.classList.remove('active');
+      renderCategories();
+      renderDishGrid();
+    });
+
+    // Dish grid click / keyboard
+    els.dishGrid.addEventListener('click', (e) => {
+      const favBtn = e.target.closest('[data-fav-id]');
+      if (favBtn) {
+        e.stopPropagation();
+        toggleFavorite(favBtn.dataset.favId);
+        return;
+      }
+      const infoBtn = e.target.closest('[data-info-id]');
+      if (infoBtn) {
+        e.stopPropagation();
+        openDetailModal(infoBtn.dataset.infoId);
+        return;
+      }
+      const card = e.target.closest('.dish-card');
+      if (card) {
+        toggleDish(card.dataset.dishId);
+      }
+    });
+
+    els.dishGrid.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('.dish-card');
+        if (card && e.target === card) {
+          e.preventDefault();
+          toggleDish(card.dataset.dishId);
+        }
+      }
+    });
+
+    // Sidebar remove dish
+    els.selectedList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-id]');
+      if (btn) toggleDish(btn.dataset.removeId);
+    });
+
+    // Date & People stepper
+    els.dinnerDate.addEventListener('change', (e) => {
+      state.dinnerDate = e.target.value || getTodayISO();
+    });
+
+    els.btnPeopleMinus.addEventListener('click', () => {
+      if (state.people > 1) {
+        state.people -= 1;
+        saveDraft();
+        renderSidebar();
+      }
+    });
+
+    els.btnPeoplePlus.addEventListener('click', () => {
+      if (state.people < 12) {
+        state.people += 1;
+        saveDraft();
+        renderSidebar();
+      }
+    });
+
+    // Cha Cha Pickup Time & Medicine events
+    els.pickupOptions.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pickup]');
+      if (!btn) return;
+      state.pickupMode = btn.dataset.pickup;
+      saveDraft();
+      renderSidebar();
+    });
+
+    els.customPickupInput.addEventListener('input', (e) => {
+      state.pickupCustomTime = e.target.value;
+      saveDraft();
+      renderSidebar();
+    });
+
+    els.medicineOptions.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-med]');
+      if (!btn) return;
+      const medId = btn.dataset.med;
+      const idx = state.medicineTimes.indexOf(medId);
+      if (idx >= 0) state.medicineTimes.splice(idx, 1);
+      else state.medicineTimes.push(medId);
+      saveDraft();
+      renderSidebar();
+    });
+
+    els.medicineNoteInput.addEventListener('input', (e) => {
+      state.medicineNote = e.target.value;
+      saveDraft();
+    });
+
+    // Quick notes chips
+    els.quickNotesGrid.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-note-id]');
+      if (!chip) return;
+      const id = chip.dataset.noteId;
+      const idx = state.selectedNotes.indexOf(id);
+      if (idx >= 0) state.selectedNotes.splice(idx, 1);
+      else state.selectedNotes.push(id);
+      saveDraft();
+      renderSidebar();
+    });
+
+    els.customNoteInput.addEventListener('input', (e) => {
+      state.customNote = e.target.value;
+      saveDraft();
+    });
+
+    // Shopping list interactive toggle, store swap & extra items
+    els.shoppingGroups.addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-shop-toggle]');
+      if (toggleBtn) {
+        const key = toggleBtn.dataset.shopToggle;
+        const plan = getShoppingPlan();
+        const item = plan.all.find(i => i.key === key);
+        if (!item) return;
+        state.shoppingChecks[key] = !item.checked;
+        saveDraft();
+        renderSidebar();
+        return;
+      }
+
+      const swapBtn = e.target.closest('[data-shop-swap]');
+      if (swapBtn) {
+        const key = swapBtn.dataset.shopSwap;
+        const plan = getShoppingPlan();
+        const item = plan.all.find(i => i.key === key);
+        if (!item) return;
+        const nextStore = item.store === 'market' ? 'supermarket' : 'market';
+        state.storePrefs[key] = nextStore;
+        saveJSON(STORAGE_KEYS.storePrefs, state.storePrefs);
+        renderSidebar();
+        showToast(nextStore === 'supermarket' ? `🛒 已移至「超級市場」：${item.zh}` : `🥬 已移至「街市」：${item.zh}`);
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-shop-del]');
+      if (delBtn) {
+        const key = delBtn.dataset.shopDel;
+        state.extraShopItems = state.extraShopItems.filter(x => x.key !== key);
+        delete state.shoppingChecks[key];
+        saveDraft();
+        renderSidebar();
+        return;
+      }
+
+      const restockRemove = e.target.closest('[data-restock-remove]');
+      if (restockRemove) {
+        const rid = restockRemove.dataset.restockRemove;
+        state.selectedRestockIds = state.selectedRestockIds.filter(id => id !== rid);
+        saveDraft();
+        renderSidebar();
+      }
+    });
+
+    // Household Restock Modal events
+    function openRestockModal() {
+      renderRestockModal();
+      openModal('restockModal');
+    }
+
+    els.btnRestock.addEventListener('click', openRestockModal);
+    els.btnOpenRestockFromSidebar.addEventListener('click', () => {
+      closeMobileDrawer();
+      openRestockModal();
+    });
+
+    els.restockGroupsGrid.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-restock-del]');
+      if (delBtn) {
+        const id = delBtn.dataset.restockDel;
+        state.customRestockItems = state.customRestockItems.filter(i => i.id !== id);
+        state.selectedRestockIds = state.selectedRestockIds.filter(x => x !== id);
+        saveJSON(STORAGE_KEYS.customRestock, state.customRestockItems);
+        saveDraft();
+        renderRestockModal();
+        renderSidebar();
+        showToast('已刪除自訂日用品 · Custom item removed');
+        return;
+      }
+
+      const toggleBtn = e.target.closest('[data-restock-toggle]');
+      if (toggleBtn) {
+        const id = toggleBtn.dataset.restockToggle;
+        const idx = state.selectedRestockIds.indexOf(id);
+        if (idx >= 0) state.selectedRestockIds.splice(idx, 1);
+        else state.selectedRestockIds.push(id);
+        saveDraft();
+        renderRestockModal();
+        renderSidebar();
+      }
+    });
+
+    function addCustomRestockItem() {
+      const raw = els.restockAddInput.value.trim();
+      if (!raw) return;
+      const groupId = els.restockAddGroup.value;
+      const match = raw.match(/^([\u4e00-\u9fff（）()\s]+)\s+([A-Za-z].*)$/);
+      const zh = match ? match[1].trim() : raw;
+      const en = match ? match[2].trim() : raw;
+      const newItem = { id: `rc-${Date.now()}`, groupId, zh, en };
+      state.customRestockItems.push(newItem);
+      state.selectedRestockIds.push(newItem.id);
+      saveJSON(STORAGE_KEYS.customRestock, state.customRestockItems);
+      saveDraft();
+      els.restockAddInput.value = '';
+      renderRestockModal();
+      renderSidebar();
+      showToast(`✅ 已新增「${zh}」並加入補貨清單！`);
+    }
+
+    els.btnAddCustomRestock.addEventListener('click', addCustomRestockItem);
+    els.restockAddInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCustomRestockItem();
+      }
+    });
+
+    els.btnClearRestock.addEventListener('click', () => {
+      state.selectedRestockIds = [];
+      saveDraft();
+      renderRestockModal();
+      renderSidebar();
+      showToast('已清空日常補貨項目 · Restock list cleared');
+    });
+
+    els.btnRestockCopy.addEventListener('click', () => {
+      if (state.selectedRestockIds.length === 0) return;
+      copyTextHelper(buildRestockOnlyMessage(), '📋 已複製日常補貨清單！Copied restock list');
+    });
+
+    els.btnRestockWhatsApp.addEventListener('click', () => {
+      if (state.selectedRestockIds.length === 0) return;
+      const url = `https://wa.me/?text=${encodeURIComponent(buildRestockOnlyMessage())}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    els.btnShopSelectMains.addEventListener('click', () => {
+      const plan = getShoppingPlan();
+      plan.all.forEach(item => {
+        state.shoppingChecks[item.key] = !item.isPantry;
+      });
+      saveDraft();
+      renderSidebar();
+      showToast('已選取全部主菜材料（不含常備調味）');
+    });
+
+    els.btnShopSelectNone.addEventListener('click', () => {
+      const plan = getShoppingPlan();
+      plan.all.forEach(item => {
+        state.shoppingChecks[item.key] = false;
+      });
+      saveDraft();
+      renderSidebar();
+      showToast('已取消全部買餸項目');
+    });
+
+    function addExtraShopItem() {
+      const raw = els.extraShopInput.value.trim();
+      if (!raw) return;
+      const match = raw.match(/^([\u4e00-\u9fff（）()\s]+)\s+([A-Za-z].*)$/);
+      const zh = match ? match[1].trim() : raw;
+      const en = match ? match[2].trim() : raw;
+      const { store } = classifyIngredient({ zh, en });
+      const key = `extra-${Date.now()}`;
+      state.extraShopItems.push({ key, zh, en, store });
+      state.shoppingChecks[key] = true;
+      els.extraShopInput.value = '';
+      saveDraft();
+      renderSidebar();
+      showToast(`已加入「${zh}」到買餸清單`);
+    }
+
+    els.btnAddExtraShop.addEventListener('click', addExtraShopItem);
+    els.extraShopInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addExtraShopItem();
+      }
+    });
+
+    // Primary actions
+    els.btnHelperView.addEventListener('click', openHelperModal);
+    els.btnWhatsApp.addEventListener('click', shareViaWhatsApp);
+    els.btnCopyText.addEventListener('click', copyMenuText);
+    els.btnClearMenu.addEventListener('click', () => {
+      state.selectedIds = [];
+      state.shoppingChecks = {};
+      state.extraShopItems = [];
+      state.selectedRestockIds = [];
+      state.pickupMode = 'none';
+      state.medicineTimes = [];
+      state.medicineNote = '';
+      saveDraft();
+      renderDishGrid();
+      renderSidebar();
+      showToast('已清空晚餐、日程及補貨清單 · Menu cleared');
+    });
+
+    // Helper modal buttons
+    els.btnHelperWhatsApp.addEventListener('click', shareViaWhatsApp);
+    els.btnHelperCopy.addEventListener('click', copyMenuText);
+    els.btnHelperPrint.addEventListener('click', () => window.print());
+    els.helperCardContent.addEventListener('change', (e) => {
+      const row = e.target.closest('.check-row');
+      if (row) row.classList.toggle('checked', e.target.checked);
+    });
+
+    // Detail modal photo override upload
+    els.detailModalContent.addEventListener('change', (e) => {
+      const input = e.target.closest('[data-override-photo]');
+      if (!input || !input.files || !input.files[0]) return;
+      const dishId = input.dataset.overridePhoto;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.photoOverrides[dishId] = canvas.toDataURL('image/jpeg', 0.8);
+          saveJSON(STORAGE_KEYS.photoOverrides, state.photoOverrides);
+          renderDishGrid();
+          renderSidebar();
+          openDetailModal(dishId);
+          showToast('📷 已更新菜式相片！Dish photo updated');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    });
+
+    // Detail modal actions
+    els.detailModalContent.addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-detail-toggle]');
+      if (toggleBtn) {
+        toggleDish(toggleBtn.dataset.detailToggle);
+        closeModal('detailModal');
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-custom]');
+      if (delBtn) {
+        const id = delBtn.dataset.deleteCustom;
+        state.customDishes = state.customDishes.filter(d => d.id !== id);
+        state.selectedIds = state.selectedIds.filter(x => x !== id);
+        saveJSON(STORAGE_KEYS.customDishes, state.customDishes);
+        saveDraft();
+        renderCategories();
+        renderDishGrid();
+        renderSidebar();
+        closeModal('detailModal');
+        showToast('已刪除自訂菜式 · Custom dish deleted');
+      }
+    });
+
+    // Add custom dish modal
+    els.btnAddDish.addEventListener('click', () => openModal('addDishModal'));
+    els.inputPhoto.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handlePhotoUpload(e.target.files[0]);
+      }
+    });
+    els.btnRemovePhoto.addEventListener('click', () => {
+      state.uploadedPhotoDataUrl = '';
+      els.inputPhoto.value = '';
+      els.photoPreviewWrap.classList.add('hidden');
+    });
+
+    els.addDishForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const zh = document.getElementById('inputZh').value.trim();
+      const en = document.getElementById('inputEn').value.trim();
+      const category = document.getElementById('inputCat').value;
+      const prepTime = document.getElementById('inputPrep').value.trim() || '20 min';
+      const rawIng = document.getElementById('inputIngredients').value.trim();
+      const tip = document.getElementById('inputTip').value.trim();
+
+      if (!zh || !en) return;
+
+      const ingredients = rawIng
+        ? rawIng.split(/[,，、]/).map(s => s.trim()).filter(Boolean).map(item => {
+            // Try splitting "豬扒 Pork chop" into zh/en if space-separated
+            const match = item.match(/^([\u4e00-\u9fff（）()\s]+)\s+([A-Za-z].*)$/);
+            if (match) return { zh: match[1].trim(), en: match[2].trim() };
+            return { zh: item, en: item };
+          })
+        : [];
+
+      const newDish = {
+        id: `custom-${Date.now()}`,
+        category,
+        zh,
+        en,
+        image: state.uploadedPhotoDataUrl || '',
+        prepTime,
+        methodZh: '自家',
+        methodEn: 'Family',
+        tipZh: tip,
+        tipEn: '',
+        ingredients
+      };
+
+      state.customDishes.unshift(newDish);
+      saveJSON(STORAGE_KEYS.customDishes, state.customDishes);
+      state.selectedIds.push(newDish.id);
+      saveDraft();
+
+      // Reset form
+      els.addDishForm.reset();
+      state.uploadedPhotoDataUrl = '';
+      els.photoPreviewWrap.classList.add('hidden');
+
+      renderCategories();
+      renderDishGrid();
+      renderSidebar();
+      closeModal('addDishModal');
+      showToast(`✅ 已新增「${zh}」並加入菜單！`);
+    });
+
+    // History modal
+    els.btnHistory.addEventListener('click', openHistoryModal);
+    els.historyList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-reuse-history]');
+      if (!btn) return;
+      const item = state.history.find(h => String(h.id) === btn.dataset.reuseHistory);
+      if (!item) return;
+      state.selectedIds = item.dishIds.filter(id => Boolean(getDishById(id)));
+      state.people = item.people || 3;
+      saveDraft();
+      renderDishGrid();
+      renderSidebar();
+      closeModal('historyModal');
+      showToast('已套用上次晚餐菜單！Menu restored');
+    });
+
+    // Mobile drawer controls
+    els.mobileBarOpenBtn.addEventListener('click', openMobileDrawer);
+    els.mobileBarAction.addEventListener('click', openMobileDrawer);
+    els.btnCloseMobileDrawer.addEventListener('click', closeMobileDrawer);
+    els.drawerBackdrop.addEventListener('click', closeMobileDrawer);
+
+    // Theme & background modal
+    els.btnTheme.addEventListener('click', () => {
+      renderThemeModal();
+      openModal('themeModal');
+    });
+
+    els.themePaletteGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-theme]');
+      if (!btn) return;
+      state.theme = btn.dataset.pickTheme;
+      if (state.theme === 'starry') {
+        state.bgPattern = 'starry-sky';
+        state.meteorTrail = true;
+      } else if (state.bgPattern === 'starry-sky') {
+        state.bgPattern = 'warm-glow';
+      }
+      applyAppearance();
+      renderThemeModal();
+      const info = THEMES.find(t => t.id === state.theme);
+      if (info) showToast(`🎨 已切換至「${info.zh}」配色`);
+    });
+
+    els.bgPatternGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-bg]');
+      if (!btn) return;
+      state.bgPattern = btn.dataset.pickBg;
+      applyAppearance();
+      renderThemeModal();
+      const info = BG_PATTERNS.find(b => b.id === state.bgPattern);
+      if (info) showToast(`🖼️ 已切換背景：${info.zh}`);
+    });
+
+    if (els.toggleMeteorTrail) {
+      els.toggleMeteorTrail.addEventListener('change', (e) => {
+        state.meteorTrail = e.target.checked;
+        applyAppearance();
+        showToast(state.meteorTrail ? '🌠 已開啟流星滑鼠尾巴！' : '已關閉流星滑鼠尾巴');
+      });
+    }
+
+    // Close modals
+    document.querySelectorAll('[data-close-modal]').forEach(el => {
+      el.addEventListener('click', () => closeModal(el.dataset.closeModal));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['helperModal', 'detailModal', 'addDishModal', 'historyModal', 'themeModal', 'restockModal'].forEach(closeModal);
+        closeMobileDrawer();
+      }
+    });
+  }
+
+  // Init
+  resizeFxCanvases();
+  bindStarCursorEvents();
+  applyAppearance();
+  renderCategories();
+  renderDishGrid();
+  renderSidebar();
+  bindEvents();
+})();
