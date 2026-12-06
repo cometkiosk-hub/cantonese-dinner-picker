@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <circle cx="400" cy="308" r="212" fill="#F8F4EE" stroke="#E2D8CC" stroke-width="5"/>
+    <circle cx="400" cy="308" r="186" fill="#C97E36"/>
+    <circle cx="400" cy="308" r="176" fill="#D9984A" opacity="0.72"/>
+  </g>
+
+  <!-- Clear golden nourishing broth with lean pork cubes, red dates & goji berries -->
+  <ellipse cx="372" cy="272" rx="110" ry="56" fill="#F0BD70" opacity="0.45"/>
+  <!-- Lean pork chunks -->
+  <g fill="#B68B6B" stroke="#8C6347" stroke-width="2">
+    <rect x="332" y="272" width="44" height="36" rx="12" transform="rotate(-12 354 290)"/>
+    <rect x="408" y="286" width="46" height="36" rx="12" transform="rotate(16 431 304)"/>
+    <rect x="358" y="328" width="46" height="36" rx="12" transform="rotate(8 381 346)"/>
+  </g>
+  <!-- Red dates -->
+  <g fill="#9E2A22" stroke="#6E1914" stroke-width="2">
+    <ellipse cx="442" cy="264" rx="22" ry="14" transform="rotate(-24 442 264)"/>
+    <ellipse cx="328" cy="332" rx="22" ry="14" transform="rotate(22 328 332)"/>
+  </g>
+  <!-- Goji berries -->
+  <g fill="#D93D2B">
+    <ellipse cx="394" cy="265" rx="8" ry="4.5" transform="rotate(20 394 265)"/>
+    <ellipse cx="456" cy="334" rx="8" ry="4.5" transform="rotate(-15 456 334)"/>
+    <ellipse cx="382" cy="306" rx="8" ry="4.5" transform="rotate(35 382 306)"/>
+  </g>
+</svg>

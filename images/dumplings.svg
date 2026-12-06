@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <circle cx="400" cy="306" r="230" fill="url(#plateGrad)" stroke="#E3DBD0" stroke-width="4"/>
+    <circle cx="400" cy="306" r="182" fill="none" stroke="#EFE8DF" stroke-width="3"/>
+  </g>
+
+  <g fill="#F6EBD5" stroke="#D9C39E" stroke-width="3">
+    <path d="M270 290 Q315 235 370 285 Q322 318 270 290 Z"/>
+    <path d="M375 268 Q430 220 482 272 Q430 302 375 268 Z"/>
+    <path d="M448 312 Q502 275 540 335 Q482 358 448 312 Z"/>
+    <path d="M278 358 Q330 312 385 358 Q332 392 278 358 Z"/>
+    <path d="M372 365 Q428 320 482 368 Q428 400 372 365 Z"/>
+  </g>
+  <!-- Crispy golden sear & pleats -->
+  <g fill="#D99442" opacity="0.6">
+    <ellipse cx="322" cy="285" rx="28" ry="9" transform="rotate(-6 322 285)"/>
+    <ellipse cx="428" cy="268" rx="28" ry="9"/>
+    <ellipse cx="492" cy="326" rx="26" ry="9" transform="rotate(24 492 326)"/>
+    <ellipse cx="332" cy="358" rx="28" ry="9"/>
+    <ellipse cx="428" cy="366" rx="28" ry="9"/>
+  </g>
+  <!-- Dipping sauce dish -->
+  <circle cx="400" cy="312" r="24" fill="#FFFFFF" stroke="#DED6CA" stroke-width="3"/>
+  <circle cx="400" cy="312" r="16" fill="#5C2A14"/>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <ellipse cx="400" cy="306" rx="310" ry="188" fill="url(#plateGrad)" stroke="#E3DBD0" stroke-width="4"/>
+    <ellipse cx="400" cy="306" rx="255" ry="140" fill="none" stroke="#ECE5DC" stroke-width="3"/>
+  </g>
+
+  <ellipse cx="400" cy="322" rx="185" ry="72" fill="#A65E1E" opacity="0.22"/>
+  <!-- Plump fish belly fillet -->
+  <path d="M235 288 Q325 225 468 245 Q555 262 562 312 Q545 362 435 370 Q285 375 235 288 Z" fill="#EFEAE0" stroke="#CCC2B4" stroke-width="3"/>
+  <path d="M260 285 Q385 258 532 292" stroke="#D5CBBF" stroke-width="5" fill="none"/>
+  <!-- Dark fermented black beans + ginger + scallions -->
+  <g fill="#3B2A22">
+    <circle cx="340" cy="296" r="6"/><circle cx="378" cy="284" r="5.5"/><circle cx="425" cy="298" r="6"/>
+    <circle cx="458" cy="312" r="5.5"/><circle cx="395" cy="322" r="6"/>
+  </g>
+  <g stroke="#3A8F4A" stroke-width="5" stroke-linecap="round">
+    <path d="M300 296 Q385 278 485 304"/>
+    <path d="M325 320 Q410 306 492 325"/>
+  </g>
+  <g stroke="#E9C46A" stroke-width="3.5" stroke-linecap="round">
+    <path d="M350 278 L415 290"/><path d="M365 330 L435 338"/>
+  </g>
+</svg>

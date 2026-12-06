@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <circle cx="400" cy="306" r="230" fill="url(#plateGrad)" stroke="#E3DBD0" stroke-width="4"/>
+    <circle cx="400" cy="306" r="182" fill="none" stroke="#EFE8DF" stroke-width="3"/>
+  </g>
+
+  <g fill="#2D6A3E">
+    <ellipse cx="330" cy="270" rx="58" ry="34" transform="rotate(-24 330 270)"/>
+    <ellipse cx="445" cy="255" rx="60" ry="34" transform="rotate(20 445 255)"/>
+    <ellipse cx="305" cy="340" rx="56" ry="34" transform="rotate(15 305 340)"/>
+    <ellipse cx="475" cy="335" rx="58" ry="34" transform="rotate(-18 475 335)"/>
+    <ellipse cx="395" cy="365" rx="62" ry="36" transform="rotate(-5 395 365)"/>
+    <ellipse cx="390" cy="290" rx="68" ry="42" fill="#3B874F"/>
+  </g>
+  <g fill="#4A9B5F" opacity="0.85">
+    <ellipse cx="350" cy="312" rx="44" ry="26" transform="rotate(-15 350 312)"/>
+    <ellipse cx="432" cy="306" rx="44" ry="26" transform="rotate(22 432 306)"/>
+  </g>
+  <!-- Savory minced pork bits -->
+  <g fill="#A86A43">
+    <circle cx="355" cy="285" r="10"/><circle cx="385" cy="272" r="9"/><circle cx="418" cy="286" r="11"/>
+    <circle cx="335" cy="322" r="9"/><circle cx="372" cy="316" r="12"/><circle cx="408" cy="325" r="10"/>
+    <circle cx="442" cy="315" r="9"/><circle cx="392" cy="348" r="10"/><circle cx="362" cy="344" r="8"/>
+  </g>
+  <g fill="#F4E3B2">
+    <circle cx="368" cy="296" r="4.5"/><circle cx="426" cy="300" r="4"/><circle cx="388" cy="334" r="4.5"/>
+  </g>
+</svg>
