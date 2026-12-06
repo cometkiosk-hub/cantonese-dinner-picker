@@ -12,8 +12,16 @@
   };
 
   const THEMES = [
+    // Dark Mystical & Space Themes (Featured at top!)
+    { id: 'dior-tarot', zh: '🃏 奢金塔羅', en: 'Dior Tarot Gold', swatches: ['#0A0910', '#DFB868', '#2A223A'] },
+    { id: 'magic-circle', zh: '🔮 秘境魔法陣', en: 'Arcane Magic Circle', swatches: ['#0D061A', '#C78BFF', '#F2C97D'] },
     { id: 'starry', zh: '🌌 璀璨星空', en: 'Starry Night', swatches: ['#080D1F', '#5B7CFA', '#FFD875'] },
+    { id: 'nebula', zh: '🪐 深空星雲', en: 'Cosmic Nebula', swatches: ['#070414', '#EC74C8', '#536DFE'] },
+    { id: 'moonlight', zh: '🌕 銀月森林', en: 'Silver Moonlit', swatches: ['#07101C', '#A9CFF8', '#78D6C6'] },
     { id: 'aurora', zh: '🌈 極光夢境', en: 'Aurora Borealis', swatches: ['#07171B', '#3EE0B8', '#7E6BFF'] },
+    { id: 'obsidian-rose', zh: '🥀 黑曜玫瑰', en: 'Obsidian Rose', swatches: ['#13080D', '#E890A4', '#E3B688'] },
+    { id: 'night', zh: '🌙 深夜食堂', en: 'Night Kitchen', swatches: ['#171A18', '#222724', '#E27756'] },
+    // Warm & Light Themes
     { id: 'warm', zh: '🪵 暖木家常', en: 'Warm Kitchen', swatches: ['#FAF6F0', '#C84B31', '#2A6F4E'] },
     { id: 'celadon', zh: '🍵 青瓷茶居', en: 'Celadon Jade', swatches: ['#F1F6F3', '#227359', '#499E80'] },
     { id: 'hk-cafe', zh: '🧋 港式茶記', en: 'Retro HK Cafe', swatches: ['#FBF6EA', '#1C7258', '#C98223'] },
@@ -22,11 +30,14 @@
     { id: 'matcha', zh: '🌿 宇治抹茶', en: 'Matcha Latte', swatches: ['#F6F7F0', '#567D46', '#A67B5B'] },
     { id: 'sunset', zh: '🌅 晚霞橘光', en: 'Sunset Glow', swatches: ['#FFF5ED', '#E05A33', '#F2A541'] },
     { id: 'ocean', zh: '🌊 海鹽藍調', en: 'Ocean Breeze', swatches: ['#EFF7FB', '#1B75AB', '#24A89B'] },
-    { id: 'minimal', zh: '🤍 極簡北歐', en: 'Minimal Slate', swatches: ['#F4F6F9', '#3657C7', '#1A2230'] },
-    { id: 'night', zh: '🌙 深夜食堂', en: 'Night Kitchen', swatches: ['#171A18', '#222724', '#E27756'] }
+    { id: 'minimal', zh: '🤍 極簡北歐', en: 'Minimal Slate', swatches: ['#F4F6F9', '#3657C7', '#1A2230'] }
   ];
 
   const BG_PATTERNS = [
+    { id: 'tarot-gold', zh: '🃏 奢金塔羅星盤', en: 'Tarot Celestial' },
+    { id: 'magic-rune', zh: '🔮 旋轉魔法陣', en: 'Magic Circle' },
+    { id: 'deep-cosmos', zh: '🪐 浩瀚星雲太空', en: 'Deep Space' },
+    { id: 'moon-halo', zh: '🌕 銀月星圖', en: 'Moon & Stars' },
     { id: 'starry-sky', zh: '🌌 閃爍星空', en: 'Twinkling Stars' },
     { id: 'warm-glow', zh: '✨ 柔光漸層', en: 'Soft Glow' },
     { id: 'solid', zh: '🧼 素雅純色', en: 'Clean Solid' },
@@ -37,6 +48,7 @@
 
   const CURSOR_EFFECTS = [
     { id: 'meteor', icon: '🌠', zh: '閃爍流星', en: 'Shooting Star' },
+    { id: 'tarot', icon: '🌙', zh: '塔羅金月星塵', en: 'Gold Tarot Dust' },
     { id: 'cherry', icon: '🌸', zh: '櫻花花瓣', en: 'Sakura Petals' },
     { id: 'cats', icon: '🐱', zh: '招財貓掌', en: 'Cute Kitty & Paws' },
     { id: 'bunnies', icon: '🐰', zh: '軟萌兔仔', en: 'Fluffy Bunnies' },
@@ -374,8 +386,14 @@
     }
     document.body.setAttribute('data-bg', state.bgPattern);
     const themeColorMap = {
+      'dior-tarot': '#0A0910',
+      'magic-circle': '#0D061A',
       starry: '#080D1F',
+      nebula: '#070414',
+      moonlight: '#07101C',
       aurora: '#07171B',
+      'obsidian-rose': '#13080D',
+      night: '#171A18',
       warm: '#FAF6F0',
       celadon: '#F1F6F3',
       'hk-cafe': '#FBF6EA',
@@ -384,8 +402,7 @@
       matcha: '#F6F7F0',
       sunset: '#FFF5ED',
       ocean: '#EFF7FB',
-      minimal: '#F4F6F9',
-      night: '#171A18'
+      minimal: '#F4F6F9'
     };
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
@@ -468,8 +485,234 @@
     }));
   }
 
+  const DARK_THEMES = new Set(['starry', 'aurora', 'night', 'dior-tarot', 'magic-circle', 'nebula', 'moonlight', 'obsidian-rose']);
+  const ANIMATED_BGS = new Set(['starry-sky', 'tarot-gold', 'magic-rune', 'deep-cosmos', 'moon-halo']);
+
   function isStarfieldVisible() {
-    return state.theme === 'starry' || state.theme === 'aurora' || state.bgPattern === 'starry-sky';
+    return DARK_THEMES.has(state.theme) && state.theme !== 'night' || ANIMATED_BGS.has(state.bgPattern);
+  }
+
+  // Draw Dior Tarot inspired gilded celestial sun/moon & compass rose astrolabe
+  function drawTarotCelestial(ctx, w, h, ts) {
+    const cx = w * 0.5;
+    const cy = h * 0.46;
+    const baseR = Math.min(w, h) * 0.44;
+    const rotSlow = ts * 0.00008;
+    const rotRev = -ts * 0.00012;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(223, 184, 104, 0.24)';
+    ctx.fillStyle = 'rgba(223, 184, 104, 0.28)';
+
+    // Outer tarot frame rings
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.setLineDash([4, 8]);
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR * 0.92, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR * 0.72, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Slowly rotating 12 zodiac ticks + tiny gold stars around rim
+    ctx.save();
+    ctx.rotate(rotSlow);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * baseR * 0.72, Math.sin(a) * baseR * 0.72);
+      ctx.lineTo(Math.cos(a) * baseR * 0.92, Math.sin(a) * baseR * 0.92);
+      ctx.stroke();
+
+      const mx = Math.cos(a + Math.PI / 12) * baseR * 0.82;
+      const my = Math.sin(a + Math.PI / 12) * baseR * 0.82;
+      drawFourPointStar(ctx, mx, my, 5.5, 1.8, a);
+    }
+
+    // Iconic 8-point Dior compass rose star in center
+    ctx.strokeStyle = 'rgba(238, 203, 126, 0.32)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const r = i % 2 === 0 ? baseR * 0.56 : baseR * 0.16;
+      const a = (i * Math.PI) / 8;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    // Counter-rotating crescent moon & sun emblem on orbit
+    ctx.save();
+    ctx.rotate(rotRev);
+    const moonX = baseR * 0.52;
+    const moonY = -baseR * 0.52;
+    ctx.fillStyle = 'rgba(246, 217, 146, 0.36)';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(moonX + 7, moonY - 4, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // Draw glowing counter-rotating Sacred Arcane Magic Circle
+  function drawArcaneMagicCircle(ctx, w, h, ts) {
+    const cx = w * 0.5;
+    const cy = h * 0.48;
+    const R = Math.min(w, h) * 0.45;
+    const r1 = ts * 0.00018;
+    const r2 = -ts * 0.00024;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = 'rgba(199, 139, 255, 0.5)';
+    ctx.strokeStyle = 'rgba(199, 139, 255, 0.3)';
+    ctx.lineWidth = 1.4;
+
+    // Outer double circle + dashed rune ring
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.91, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating Hexagram (two interlocking triangles)
+    ctx.save();
+    ctx.rotate(r1);
+    for (let t = 0; t < 2; t++) {
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3 + (t * Math.PI) / 3;
+        const px = Math.cos(a) * R * 0.88;
+        const py = Math.sin(a) * R * 0.88;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    // 6 orbiting arcane nodes
+    ctx.fillStyle = 'rgba(242, 201, 125, 0.55)';
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      const nx = Math.cos(a) * R * 0.88;
+      const ny = Math.sin(a) * R * 0.88;
+      ctx.beginPath();
+      ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+      ctx.stroke();
+      drawFourPointStar(ctx, nx, ny, 5, 1.8, r2 * 2);
+    }
+    ctx.restore();
+
+    // Counter-rotating inner square + rune circle
+    ctx.save();
+    ctx.rotate(r2);
+    ctx.strokeStyle = 'rgba(242, 201, 125, 0.28)';
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.52, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let q = 0; q < 2; q++) {
+      ctx.rotate(Math.PI / 4);
+      const s = R * 0.36;
+      ctx.strokeRect(-s, -s, s * 2, s * 2);
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // Draw Deep Space Ringed Planet & Nebula Stardust
+  function drawDeepSpacePlanet(ctx, w, h, ts) {
+    const px = w * 0.84;
+    const py = h * 0.22;
+    const pr = Math.min(w, h) * 0.085;
+    const bob = Math.sin(ts * 0.0008) * 6;
+
+    ctx.save();
+    ctx.translate(px, py + bob);
+
+    // Soft planet glow
+    const pGrad = ctx.createRadialGradient(-pr * 0.3, -pr * 0.3, pr * 0.1, 0, 0, pr * 1.1);
+    pGrad.addColorStop(0, 'rgba(240, 146, 224, 0.48)');
+    pGrad.addColorStop(0.6, 'rgba(92, 108, 255, 0.34)');
+    pGrad.addColorStop(1, 'rgba(18, 12, 48, 0.08)');
+    ctx.fillStyle = pGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, pr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tilted Saturn-like rings
+    ctx.rotate(-0.34);
+    ctx.strokeStyle = 'rgba(196, 228, 255, 0.36)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, pr * 1.85, pr * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(236, 116, 200, 0.28)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, pr * 2.15, pr * 0.52, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw Silver Moon & Connected Constellation Lines
+  function drawSilverMoonConstellations(ctx, w, h, ts) {
+    const mx = w * 0.83;
+    const my = h * 0.16;
+    const mr = Math.min(w, h) * 0.065;
+
+    ctx.save();
+    // Soft moon atmospheric halo
+    const halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3.2);
+    halo.addColorStop(0, 'rgba(220, 238, 255, 0.32)');
+    halo.addColorStop(0.5, 'rgba(140, 192, 248, 0.12)');
+    halo.addColorStop(1, 'rgba(140, 192, 248, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr * 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Luminous pearl moon disc
+    ctx.fillStyle = 'rgba(238, 246, 255, 0.72)';
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Delicate constellation lines connecting nearby bright stars
+    const bright = fx.stars.filter(s => s.r > 1.45).slice(0, 18);
+    ctx.strokeStyle = 'rgba(182, 216, 252, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < bright.length; i++) {
+      for (let j = i + 1; j < bright.length; j++) {
+        const dist = Math.hypot(bright[i].x - bright[j].x, bright[i].y - bright[j].y);
+        if (dist < 170) {
+          ctx.beginPath();
+          ctx.moveTo(bright[i].x, bright[i].y);
+          ctx.lineTo(bright[j].x, bright[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
   }
 
   function drawFourPointStar(ctx, x, y, outerR, innerR, rotation) {
@@ -504,6 +747,7 @@
   }
 
   const EMOJI_TRAIL_SETS = {
+    tarot: ['🌙', '✦', '☀️', '✨', '⭐'],
     cats: ['🐱', '🐾', '✨', '😺', '🐾'],
     bunnies: ['🐰', '🥕', '✨', '🐇', '⭐'],
     hearts: ['💖', '💕', '✨', '💗', '💛'],
@@ -614,13 +858,13 @@
       sCtx.clearRect(0, 0, fx.w, fx.h);
 
       if (showStars) {
-        const isDarkStarry = state.theme === 'starry' || state.theme === 'aurora' || state.theme === 'night';
+        const isDarkStarry = DARK_THEMES.has(state.theme);
         fx.stars.forEach(s => {
           s.phase += s.twinkleSpeed;
           const twinkle = 0.45 + 0.55 * Math.sin(s.phase);
           const alpha = s.baseAlpha * twinkle * (isDarkStarry ? 1 : 0.42);
           sCtx.globalAlpha = alpha;
-          sCtx.fillStyle = isDarkStarry ? s.hue : '#5B7CFA';
+          sCtx.fillStyle = isDarkStarry ? (state.theme === 'dior-tarot' ? '#F6D992' : s.hue) : '#5B7CFA';
           if (s.r > 1.75) {
             drawFourPointStar(sCtx, s.x, s.y, s.r * 2.1, s.r * 0.65, s.phase * 0.2);
           } else {
@@ -629,6 +873,18 @@
             sCtx.fill();
           }
         });
+        sCtx.globalAlpha = 1;
+
+        // Draw signature animated mystical / space backdrop layer
+        if (state.bgPattern === 'tarot-gold' || (state.theme === 'dior-tarot' && !ANIMATED_BGS.has(state.bgPattern))) {
+          drawTarotCelestial(sCtx, fx.w, fx.h, ts);
+        } else if (state.bgPattern === 'magic-rune' || (state.theme === 'magic-circle' && !ANIMATED_BGS.has(state.bgPattern))) {
+          drawArcaneMagicCircle(sCtx, fx.w, fx.h, ts);
+        } else if (state.bgPattern === 'deep-cosmos' || (state.theme === 'nebula' && !ANIMATED_BGS.has(state.bgPattern))) {
+          drawDeepSpacePlanet(sCtx, fx.w, fx.h, ts);
+        } else if (state.bgPattern === 'moon-halo' || (state.theme === 'moonlight' && !ANIMATED_BGS.has(state.bgPattern))) {
+          drawSilverMoonConstellations(sCtx, fx.w, fx.h, ts);
+        }
 
         // Occasional distant background shooting star
         if (isDarkStarry && ts - fx.lastBgMeteorAt > 4200 && Math.random() < 0.025) {
@@ -676,7 +932,7 @@
       cCtx.clearRect(0, 0, fx.w, fx.h);
 
       if (showTrail || fx.cursorTrail.length > 0 || fx.sparkles.length > 0) {
-        const isDark = state.theme === 'starry' || state.theme === 'aurora' || state.theme === 'night';
+        const isDark = DARK_THEMES.has(state.theme);
 
         // Age comet ribbon points (shown in meteor mode)
         for (let i = fx.cursorTrail.length - 1; i >= 0; i--) {
@@ -2718,9 +2974,18 @@
       const btn = e.target.closest('[data-pick-theme]');
       if (!btn) return;
       state.theme = btn.dataset.pickTheme;
-      if (state.theme === 'starry' || state.theme === 'aurora') {
-        state.bgPattern = 'starry-sky';
-      } else if (state.bgPattern === 'starry-sky') {
+      const defaultBgForTheme = {
+        'dior-tarot': 'tarot-gold',
+        'magic-circle': 'magic-rune',
+        nebula: 'deep-cosmos',
+        moonlight: 'moon-halo',
+        starry: 'starry-sky',
+        aurora: 'starry-sky',
+        'obsidian-rose': 'tarot-gold'
+      };
+      if (defaultBgForTheme[state.theme]) {
+        state.bgPattern = defaultBgForTheme[state.theme];
+      } else if (ANIMATED_BGS.has(state.bgPattern)) {
         state.bgPattern = 'warm-glow';
       }
       applyAppearance();

@@ -279,6 +279,167 @@
   --pattern-color: rgba(27, 117, 171, 0.1);
 }
 
+/* Theme 13: 奢金塔羅 Dior Tarot Gold */
+[data-theme="dior-tarot"] {
+  --bg: #0A0910;
+  --header-bg: rgba(11, 10, 18, 0.84);
+  --surface: rgba(20, 18, 30, 0.82);
+  --surface-soft: rgba(36, 32, 52, 0.78);
+  --border: rgba(223, 184, 104, 0.34);
+  --border-strong: rgba(238, 203, 126, 0.54);
+  --text: #FAF4E6;
+  --text-muted: #CBBFA3;
+  --accent: #DFB868;
+  --accent-hover: #F0CC7F;
+  --accent-soft: rgba(223, 184, 104, 0.18);
+  --brand-grad: linear-gradient(135deg, #B58838, #E8C574);
+  --banner-grad: linear-gradient(135deg, #1E192D, #4C3A1A);
+  --jade: #D6AE5C;
+  --jade-soft: rgba(214, 174, 92, 0.16);
+  --jade-border: rgba(223, 184, 104, 0.42);
+  --jade-ink: #F7DF9E;
+  --pattern-color: rgba(223, 184, 104, 0.14);
+  --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.48);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.58);
+  --shadow-lg: 0 22px 58px rgba(0, 0, 0, 0.75);
+}
+
+/* Theme 14: 秘境魔法陣 Arcane Magic Circle */
+[data-theme="magic-circle"] {
+  --bg: #0D061A;
+  --header-bg: rgba(14, 7, 28, 0.82);
+  --surface: rgba(25, 14, 48, 0.8);
+  --surface-soft: rgba(45, 25, 82, 0.76);
+  --border: rgba(196, 138, 255, 0.32);
+  --border-strong: rgba(216, 168, 255, 0.52);
+  --text: #F7F1FF;
+  --text-muted: #C3AFDF;
+  --accent: #C78BFF;
+  --accent-hover: #DAB0FF;
+  --accent-soft: rgba(199, 139, 255, 0.2);
+  --brand-grad: linear-gradient(135deg, #8F4BFF, #E69BFF);
+  --banner-grad: linear-gradient(135deg, #281054, #592082);
+  --jade: #9F7BFF;
+  --jade-soft: rgba(159, 123, 255, 0.18);
+  --jade-border: rgba(196, 138, 255, 0.42);
+  --jade-ink: #E5D4FF;
+  --pattern-color: rgba(199, 139, 255, 0.14);
+  --shadow-sm: 0 4px 18px rgba(4, 1, 14, 0.48);
+  --shadow-md: 0 12px 32px rgba(4, 1, 14, 0.58);
+  --shadow-lg: 0 22px 58px rgba(2, 0, 10, 0.75);
+}
+
+/* Theme 15: 深空星雲 Cosmic Nebula */
+[data-theme="nebula"] {
+  --bg: #070414;
+  --header-bg: rgba(8, 5, 24, 0.82);
+  --surface: rgba(18, 13, 44, 0.8);
+  --surface-soft: rgba(34, 24, 74, 0.76);
+  --border: rgba(235, 118, 210, 0.28);
+  --border-strong: rgba(132, 180, 255, 0.46);
+  --text: #F8F4FF;
+  --text-muted: #B8AED6;
+  --accent: #EC74C8;
+  --accent-hover: #F594D8;
+  --accent-soft: rgba(236, 116, 200, 0.2);
+  --brand-grad: linear-gradient(135deg, #536DFE, #EC5AC0);
+  --banner-grad: linear-gradient(135deg, #1B1554, #661D6E);
+  --jade: #6ED4F0;
+  --jade-soft: rgba(110, 212, 240, 0.16);
+  --jade-border: rgba(110, 212, 240, 0.36);
+  --jade-ink: #C4F2FF;
+  --pattern-color: rgba(236, 116, 200, 0.14);
+  --shadow-sm: 0 4px 18px rgba(2, 1, 12, 0.48);
+  --shadow-md: 0 12px 32px rgba(2, 1, 12, 0.58);
+  --shadow-lg: 0 22px 58px rgba(1, 0, 8, 0.75);
+}
+
+/* Theme 16: 銀月森林 Silver Moonlit Night */
+[data-theme="moonlight"] {
+  --bg: #07101C;
+  --header-bg: rgba(8, 18, 30, 0.82);
+  --surface: rgba(15, 29, 48, 0.8);
+  --surface-soft: rgba(26, 48, 76, 0.76);
+  --border: rgba(190, 218, 248, 0.28);
+  --border-strong: rgba(212, 232, 255, 0.48);
+  --text: #F2F7FC;
+  --text-muted: #A6BFD6;
+  --accent: #A9CFF8;
+  --accent-hover: #C8E2FF;
+  --accent-soft: rgba(169, 207, 248, 0.18);
+  --brand-grad: linear-gradient(135deg, #6A98D6, #CFE4FA);
+  --banner-grad: linear-gradient(135deg, #102540, #284C75);
+  --jade: #78D6C6;
+  --jade-soft: rgba(120, 214, 198, 0.16);
+  --jade-border: rgba(120, 214, 198, 0.36);
+  --jade-ink: #C3F6EC;
+  --pattern-color: rgba(200, 224, 250, 0.13);
+  --shadow-sm: 0 4px 18px rgba(2, 8, 16, 0.45);
+  --shadow-md: 0 12px 32px rgba(2, 8, 16, 0.56);
+  --shadow-lg: 0 22px 58px rgba(1, 5, 12, 0.74);
+}
+
+/* Theme 17: 黑曜玫瑰 Obsidian Velvet Rose */
+[data-theme="obsidian-rose"] {
+  --bg: #13080D;
+  --header-bg: rgba(20, 9, 14, 0.84);
+  --surface: rgba(34, 16, 24, 0.82);
+  --surface-soft: rgba(56, 26, 38, 0.78);
+  --border: rgba(235, 152, 174, 0.3);
+  --border-strong: rgba(242, 184, 154, 0.48);
+  --text: #FCF3F5;
+  --text-muted: #D1ADB6;
+  --accent: #E890A4;
+  --accent-hover: #F4AAB9;
+  --accent-soft: rgba(232, 144, 164, 0.2);
+  --brand-grad: linear-gradient(135deg, #C95B7A, #E6B08A);
+  --banner-grad: linear-gradient(135deg, #421426, #7A2B45);
+  --jade: #E3B688;
+  --jade-soft: rgba(227, 182, 136, 0.16);
+  --jade-border: rgba(227, 182, 136, 0.38);
+  --jade-ink: #F8DFC2;
+  --pattern-color: rgba(232, 144, 164, 0.14);
+  --shadow-sm: 0 4px 18px rgba(6, 1, 3, 0.48);
+  --shadow-md: 0 12px 32px rgba(6, 1, 3, 0.58);
+  --shadow-lg: 0 22px 58px rgba(4, 0, 2, 0.75);
+}
+
+/* Mystical Dark Background Gradients */
+body[data-bg="tarot-gold"] {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(223, 184, 104, 0.12) 0%, transparent 56%),
+    radial-gradient(circle at 18% 15%, rgba(92, 68, 148, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 85%, rgba(186, 136, 52, 0.12) 0%, transparent 45%);
+  background-attachment: fixed;
+}
+
+body[data-bg="magic-rune"] {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(164, 92, 255, 0.18) 0%, transparent 56%),
+    radial-gradient(circle at 15% 18%, rgba(232, 130, 255, 0.12) 0%, transparent 44%),
+    radial-gradient(circle at 86% 82%, rgba(94, 118, 255, 0.14) 0%, transparent 46%);
+  background-attachment: fixed;
+}
+
+body[data-bg="deep-cosmos"] {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 22% 18%, rgba(236, 90, 192, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 78% 28%, rgba(83, 109, 254, 0.22) 0%, transparent 52%),
+    radial-gradient(ellipse at 52% 86%, rgba(62, 200, 232, 0.16) 0%, transparent 54%);
+  background-attachment: fixed;
+}
+
+body[data-bg="moon-halo"] {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 82% 16%, rgba(206, 230, 255, 0.22) 0%, transparent 38%),
+    radial-gradient(ellipse at 24% 80%, rgba(76, 132, 204, 0.16) 0%, transparent 52%);
+  background-attachment: fixed;
+}
+
 /* Background Patterns */
 body[data-bg="starry-sky"] {
   background-color: var(--bg);
@@ -359,7 +520,16 @@ html, body {
 
 [data-theme="starry"] .starfield-canvas,
 [data-theme="aurora"] .starfield-canvas,
-body[data-bg="starry-sky"] .starfield-canvas {
+[data-theme="dior-tarot"] .starfield-canvas,
+[data-theme="magic-circle"] .starfield-canvas,
+[data-theme="nebula"] .starfield-canvas,
+[data-theme="moonlight"] .starfield-canvas,
+[data-theme="obsidian-rose"] .starfield-canvas,
+body[data-bg="starry-sky"] .starfield-canvas,
+body[data-bg="tarot-gold"] .starfield-canvas,
+body[data-bg="magic-rune"] .starfield-canvas,
+body[data-bg="deep-cosmos"] .starfield-canvas,
+body[data-bg="moon-halo"] .starfield-canvas {
   opacity: 1;
 }
 
@@ -2796,6 +2966,106 @@ button, input, select, textarea {
 [data-theme="aurora"] .toast {
   background: #D9FFF6;
   color: #07171B;
+}
+
+/* Shared Dark Luxury Glassmorphism & Glowing Frames for Tarot / Magic Circle / Nebula / Moonlight / Obsidian Rose */
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .combo-bar,
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .dish-card,
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .sidebar-card,
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .modal-sheet,
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .modal-header {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .modal-sheet,
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .modal-header {
+  background: var(--bg);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .icon-btn {
+  background: var(--surface-soft);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) input,
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) select,
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) textarea {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .mobile-bar {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .toast {
+  background: var(--text);
+  color: var(--bg);
+}
+
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .btn-primary,
+:is([data-theme="dior-tarot"], [data-theme="magic-circle"], [data-theme="nebula"], [data-theme="moonlight"], [data-theme="obsidian-rose"]) .cat-tab.active {
+  background: var(--brand-grad);
+  border-color: var(--border-strong);
+  color: #fff;
+}
+
+[data-theme="dior-tarot"] .btn-primary,
+[data-theme="dior-tarot"] .cat-tab.active,
+[data-theme="moonlight"] .btn-primary,
+[data-theme="moonlight"] .cat-tab.active {
+  color: #100E16;
+  font-weight: 700;
+}
+
+/* Signature Glowing Frames per Mystical Dark Theme */
+[data-theme="dior-tarot"] .dish-card {
+  border: 1.5px solid rgba(223, 184, 104, 0.58);
+  box-shadow: 0 0 18px rgba(223, 184, 104, 0.28), inset 0 0 14px rgba(223, 184, 104, 0.1);
+}
+[data-theme="dior-tarot"] .dish-card.selected {
+  border-color: #FFE49E;
+  box-shadow: 0 0 0 1.5px rgba(255, 228, 158, 0.7), 0 0 28px rgba(223, 184, 104, 0.56);
+}
+
+[data-theme="magic-circle"] .dish-card {
+  border: 1.5px solid rgba(199, 139, 255, 0.56);
+  box-shadow: 0 0 18px rgba(176, 104, 255, 0.34), inset 0 0 14px rgba(199, 139, 255, 0.12);
+}
+[data-theme="magic-circle"] .dish-card.selected {
+  border-color: #F2C97D;
+  box-shadow: 0 0 0 1.5px rgba(242, 201, 125, 0.68), 0 0 28px rgba(199, 139, 255, 0.55);
+}
+
+[data-theme="nebula"] .dish-card {
+  border: 1.5px solid rgba(236, 116, 200, 0.48);
+  box-shadow: 0 0 18px rgba(236, 116, 200, 0.28), 0 0 32px rgba(83, 109, 254, 0.2);
+}
+[data-theme="nebula"] .dish-card.selected {
+  border-color: #6ED4F0;
+  box-shadow: 0 0 0 1.5px rgba(110, 212, 240, 0.65), 0 0 28px rgba(236, 116, 200, 0.52);
+}
+
+[data-theme="moonlight"] .dish-card {
+  border: 1.5px solid rgba(198, 224, 252, 0.52);
+  box-shadow: 0 0 18px rgba(169, 207, 248, 0.32), inset 0 0 14px rgba(206, 230, 255, 0.12);
+}
+[data-theme="moonlight"] .dish-card.selected {
+  border-color: #E3F2FF;
+  box-shadow: 0 0 0 1.5px rgba(227, 242, 255, 0.72), 0 0 28px rgba(169, 207, 248, 0.56);
+}
+
+[data-theme="obsidian-rose"] .dish-card {
+  border: 1.5px solid rgba(232, 144, 164, 0.52);
+  box-shadow: 0 0 18px rgba(232, 144, 164, 0.3), inset 0 0 14px rgba(232, 144, 164, 0.1);
+}
+[data-theme="obsidian-rose"] .dish-card.selected {
+  border-color: #F6CBA4;
+  box-shadow: 0 0 0 1.5px rgba(246, 203, 164, 0.68), 0 0 28px rgba(232, 144, 164, 0.52);
 }
 
 /* Cursor Effects Grid */
