@@ -7,7 +7,8 @@
     draft: 'hk_dinner_draft_v1',
     appearance: 'hk_dinner_appearance_v1',
     storePrefs: 'hk_dinner_store_prefs_v1',
-    customRestock: 'hk_dinner_custom_restock_v1'
+    customRestock: 'hk_dinner_custom_restock_v1',
+    weeklyPlan: 'hk_dinner_weekly_plan_v1'
   };
 
   const THEMES = [
@@ -35,11 +36,22 @@
     meteorTrail: true
   });
 
+  const WEEKDAYS = [
+    { key: 'mon', zh: '星期一', en: 'Monday' },
+    { key: 'tue', zh: '星期二', en: 'Tuesday' },
+    { key: 'wed', zh: '星期三', en: 'Wednesday' },
+    { key: 'thu', zh: '星期四', en: 'Thursday' },
+    { key: 'fri', zh: '星期五', en: 'Friday' }
+  ];
+
+  const savedWeekly = loadJSON(STORAGE_KEYS.weeklyPlan, null);
+
   // App state
   const state = {
     category: 'all',
     search: '',
     onlyHomeMenu: false,
+    onlyKidFriendly: false,
     onlyFavorites: false,
     selectedIds: [],
     selectedNotes: ['less-oil'],
@@ -60,6 +72,15 @@
     medicineNote: '',
     shoppingChecks: {},
     extraShopItems: [],
+    weeklyPrefs: (savedWeekly && savedWeekly.prefs) ? savedWeekly.prefs : {
+      dailyFish: true,
+      wedRoyalPork: true,
+      includeSoup: true,
+      allowBeefPrawn: false
+    },
+    weeklyDays: (savedWeekly && savedWeekly.days) ? savedWeekly.days : null,
+    weeklyLocks: (savedWeekly && savedWeekly.locks) ? savedWeekly.locks : {},
+    swapContext: null, // { dayKey, dishIdx (null for add), filter, search }
     favorites: loadJSON(STORAGE_KEYS.favorites, ['steamed-ma-yau', 'steamed-pork-patty', 'pan-fried-salmon', 'double-boiled-lean-pork-soup']),
     history: loadJSON(STORAGE_KEYS.history, []),
     uploadedPhotoDataUrl: ''
@@ -103,7 +124,9 @@
     dishCountLabel: document.getElementById('dishCountLabel'),
     emptyState: document.getElementById('emptyState'),
     btnResetFilters: document.getElementById('btnResetFilters'),
+    btnWeeklyPlan: document.getElementById('btnWeeklyPlan'),
     btnToggleHomeFilter: document.getElementById('btnToggleHomeFilter'),
+    btnToggleKidFilter: document.getElementById('btnToggleKidFilter'),
     btnToggleFavFilter: document.getElementById('btnToggleFavFilter'),
     selectedBadge: document.getElementById('selectedBadge'),
     selectedList: document.getElementById('selectedList'),
@@ -138,6 +161,18 @@
     customPickupInput: document.getElementById('customPickupInput'),
     medicineOptions: document.getElementById('medicineOptions'),
     medicineNoteInput: document.getElementById('medicineNoteInput'),
+    weeklyModal: document.getElementById('weeklyModal'),
+    btnRegenerateWeek: document.getElementById('btnRegenerateWeek'),
+    weeklyDaysList: document.getElementById('weeklyDaysList'),
+    btnWeeklyCopy: document.getElementById('btnWeeklyCopy'),
+    btnWeeklyPrint: document.getElementById('btnWeeklyPrint'),
+    btnWeeklyWhatsApp: document.getElementById('btnWeeklyWhatsApp'),
+    weeklySwapModal: document.getElementById('weeklySwapModal'),
+    weeklySwapTitle: document.getElementById('weeklySwapTitle'),
+    weeklySwapSub: document.getElementById('weeklySwapSub'),
+    swapFilterTabs: document.getElementById('swapFilterTabs'),
+    swapSearchInput: document.getElementById('swapSearchInput'),
+    swapDishList: document.getElementById('swapDishList'),
     btnHelperView: document.getElementById('btnHelperView'),
     btnWhatsApp: document.getElementById('btnWhatsApp'),
     btnCopyText: document.getElementById('btnCopyText'),
@@ -661,12 +696,26 @@
     }, { passive: true });
   }
 
+  function getDishWeeklyMeta(dish) {
+    const meta = (window.DISH_WEEKLY_META && window.DISH_WEEKLY_META[dish.id]) || {};
+    return {
+      protein: meta.protein || dish.category,
+      wedPack: meta.wedPack || null,
+      kidFriendly: Boolean(dish.kidFriendly || meta.kidFriendly)
+    };
+  }
+
+  function isDishKidFriendly(dish) {
+    return getDishWeeklyMeta(dish).kidFriendly;
+  }
+
   // ===== Filtering =====
   function getFilteredDishes() {
     const q = state.search.trim().toLowerCase();
     return getAllDishes().filter(dish => {
       if (state.category !== 'all' && dish.category !== state.category) return false;
       if (state.onlyHomeMenu && !dish.homeMenu) return false;
+      if (state.onlyKidFriendly && !isDishKidFriendly(dish)) return false;
       if (state.onlyFavorites && !state.favorites.includes(dish.id)) return false;
       if (!q) return true;
       const hay = [
@@ -725,6 +774,7 @@
             ${mediaHtml}
             <span class="method-pill">${escapeHtml(dish.methodZh || cat.zh)} · ${escapeHtml(dish.methodEn || cat.en)}</span>
             ${dish.homeMenu ? '<span class="home-tag">🏠 屋企常食</span>' : ''}
+            ${isDishKidFriendly(dish) ? '<span class="kid-tag">👶 啱BB</span>' : ''}
             <div class="card-top-right">
               <button class="fav-btn" type="button" data-fav-id="${escapeHtml(dish.id)}" title="${isFav ? '取消最愛 Remove Favorite' : '加入最愛 Favorite'}" aria-label="Favorite">
                 ${isFav ? '❤️' : '🤍'}
@@ -1119,6 +1169,363 @@
     }
     saveJSON(STORAGE_KEYS.favorites, state.favorites);
     renderDishGrid();
+  }
+
+  // ===== Smart Mon-Fri Weekly Menu Planner (Royal Supermarket Wed Pork + Daily Fish for BB) =====
+  function saveWeeklyPlan() {
+    saveJSON(STORAGE_KEYS.weeklyPlan, {
+      prefs: state.weeklyPrefs,
+      days: state.weeklyDays,
+      locks: state.weeklyLocks
+    });
+  }
+
+  function hasBuiltInVeggie(dishId) {
+    return ['zucchini-pork-slices', 'broccoli-pork-slices', 'okra-pork-slices', 'steamed-pumpkin-pork', 'beef-broccoli', 'choy-sum-beef', 'potato-braised-chicken'].includes(dishId);
+  }
+
+  function generateDayDishes(dayKey, usedIds, prefs) {
+    const all = getAllDishes();
+    const byMeta = (pred) => all.filter(d => pred(d, getDishWeeklyMeta(d)));
+
+    // Priority pools
+    const kidFish = byMeta((d, m) => m.protein === 'fish' && m.kidFriendly);
+    const allFish = byMeta((d, m) => m.protein === 'fish');
+    const chickenPool = byMeta((d, m) => m.protein === 'chicken');
+    const beefPrawnPool = byMeta((d, m) => m.protein === 'beef' || m.protein === 'prawn');
+    const porkChopPool = byMeta((d, m) => m.wedPack === 'pork-chop');
+    const porkCollarPool = byMeta((d, m) => m.wedPack === 'pork-collar' && d.category === 'meat');
+    const porkGeneralPool = byMeta((d, m) => m.protein === 'pork' && m.kidFriendly);
+    const vegPool = byMeta((d, m) => d.category === 'veg');
+    const eggTofuPool = byMeta((d, m) => d.category === 'egg-tofu');
+    const soupPool = byMeta((d, m) => d.category === 'soup');
+
+    const picked = [];
+    const take = (pool, fallbackPool = []) => {
+      const exclude = [...usedIds, ...picked];
+      const chosen = pickRandom(pool, exclude) || pickRandom(fallbackPool, exclude) || pickRandom(pool, picked);
+      if (chosen && !picked.includes(chosen.id)) {
+        picked.push(chosen.id);
+        return chosen;
+      }
+      return null;
+    };
+
+    const isWedThuFri = dayKey === 'wed' || dayKey === 'thu' || dayKey === 'fri';
+
+    // 1. Main meat / protein dish
+    let mainDish = null;
+    if (prefs.wedRoyalPork && dayKey === 'wed') {
+      // Wednesday: Royal Supermarket discount Pork Chop pack!
+      mainDish = take(porkChopPool, porkCollarPool);
+    } else if (prefs.wedRoyalPork && (dayKey === 'thu' || dayKey === 'fri')) {
+      // Thu & Fri: Use Wednesday's fresh 梅頭瘦 (pork collar / lean)
+      mainDish = take(porkCollarPool, porkGeneralPool);
+    } else if (dayKey === 'mon' || dayKey === 'tue') {
+      // Mon & Tue: Chicken, light pork, or rare Beef/Prawn (only if enabled & not already used)
+      const alreadyHasBeefPrawn = Array.from(usedIds).some(id => {
+        const d = getDishById(id);
+        if (!d) return false;
+        const p = getDishWeeklyMeta(d).protein;
+        return p === 'beef' || p === 'prawn';
+      });
+      if (prefs.allowBeefPrawn && !alreadyHasBeefPrawn && (dayKey === 'tue' || Math.random() < 0.5)) {
+        mainDish = take(beefPrawnPool, chickenPool);
+      } else {
+        mainDish = take(chickenPool, porkGeneralPool);
+      }
+    } else {
+      mainDish = take([...chickenPool, ...porkGeneralPool], all.filter(d => d.category === 'meat'));
+    }
+
+    // 2. BB Fish dish (dailyFish = ON ensures a toddler-friendly fish every night!)
+    if (prefs.dailyFish) {
+      take(kidFish, allFish);
+    } else {
+      take(eggTofuPool, kidFish);
+    }
+
+    // 3. Balanced 3rd dish: if main already contains veggies (e.g. 西蘭花炒肉片 / 翠玉瓜炒肉片), pair with Egg/Tofu; else pair with Veg!
+    if (mainDish && hasBuiltInVeggie(mainDish.id)) {
+      take(eggTofuPool, vegPool);
+    } else {
+      take(vegPool, eggTofuPool);
+    }
+
+    // 4. Soup on Wed & Fri (using the 2 packs of 西施骨 bought on Wednesday morning!)
+    if (prefs.includeSoup && (dayKey === 'wed' || dayKey === 'fri')) {
+      take(soupPool);
+    }
+
+    return picked;
+  }
+
+  function generateWeeklyPlan(respectLocks = true) {
+    const nextDays = {};
+    const usedIds = new Set();
+
+    // Preserve locked days first
+    if (respectLocks && state.weeklyDays) {
+      WEEKDAYS.forEach(d => {
+        if (state.weeklyLocks[d.key] && Array.isArray(state.weeklyDays[d.key])) {
+          nextDays[d.key] = [...state.weeklyDays[d.key]];
+          nextDays[d.key].forEach(id => usedIds.add(id));
+        }
+      });
+    }
+
+    // Generate Wednesday first (so Wed gets Pork Chop cleanly), then Thu/Fri (梅頭瘦 + 西施骨湯), then Mon/Tue
+    const genOrder = ['wed', 'thu', 'fri', 'mon', 'tue'];
+    genOrder.forEach(dayKey => {
+      if (nextDays[dayKey]) return;
+      const dishIds = generateDayDishes(dayKey, usedIds, state.weeklyPrefs);
+      nextDays[dayKey] = dishIds;
+      dishIds.forEach(id => usedIds.add(id));
+    });
+
+    state.weeklyDays = nextDays;
+    saveWeeklyPlan();
+  }
+
+  function rerollSingleDay(dayKey) {
+    if (!state.weeklyDays) generateWeeklyPlan(false);
+    const otherIds = new Set();
+    WEEKDAYS.forEach(d => {
+      if (d.key !== dayKey && Array.isArray(state.weeklyDays[d.key])) {
+        state.weeklyDays[d.key].forEach(id => otherIds.add(id));
+      }
+    });
+    state.weeklyDays[dayKey] = generateDayDishes(dayKey, otherIds, state.weeklyPrefs);
+    saveWeeklyPlan();
+    renderWeeklyModal();
+    const dayObj = WEEKDAYS.find(d => d.key === dayKey);
+    showToast(`🎲 已重新配搭${dayObj ? dayObj.zh : ''}餐單！`);
+  }
+
+  function getWedPackBadgeForDay(dayKey, dish) {
+    if (!state.weeklyPrefs.wedRoyalPork) return null;
+    if (dayKey !== 'wed' && dayKey !== 'thu' && dayKey !== 'fri') return null;
+    const meta = getDishWeeklyMeta(dish);
+    if (!meta.wedPack || !window.WED_ROYAL_PORK_MISSION) return null;
+    return window.WED_ROYAL_PORK_MISSION.packs.find(p => p.id === meta.wedPack) || null;
+  }
+
+  function renderWeeklyModal() {
+    if (!state.weeklyDays) {
+      generateWeeklyPlan(false);
+    }
+
+    // Sync pref chips
+    document.querySelectorAll('[data-wpref]').forEach(btn => {
+      const key = btn.dataset.wpref;
+      btn.classList.toggle('active', Boolean(state.weeklyPrefs[key]));
+    });
+
+    const mission = window.WED_ROYAL_PORK_MISSION;
+
+    els.weeklyDaysList.innerHTML = WEEKDAYS.map(day => {
+      const dishIds = (state.weeklyDays[day.key] || []).filter(id => Boolean(getDishById(id)));
+      const isLocked = Boolean(state.weeklyLocks[day.key]);
+      const isWed = day.key === 'wed';
+
+      const wedBannerHtml = (isWed && state.weeklyPrefs.wedRoyalPork && mission) ? `
+        <div class="wed-mission-banner">
+          <strong>⏰ ${escapeHtml(mission.timeZh)}</strong>
+          <div class="wed-mission-en">${escapeHtml(mission.timeEn)}</div>
+          <div class="wed-packs-row">
+            ${mission.packs.map(p => `<span class="wed-pack-badge">🛒 ${escapeHtml(p.zh)} · ${escapeHtml(p.en)}</span>`).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="week-day-card ${isLocked ? 'locked' : ''} ${isWed && state.weeklyPrefs.wedRoyalPork ? 'wed-special' : ''}">
+          <div class="week-day-header">
+            <div class="week-day-title">
+              <h3>${day.zh}</h3>
+              <span class="week-day-en">${day.en}</span>
+              ${isWed && state.weeklyPrefs.wedRoyalPork ? '<span class="wed-pill">🛒 來來豬肉折上折日</span>' : ''}
+            </div>
+            <div class="week-day-controls no-print">
+              <button class="w-ctrl-btn ${isLocked ? 'locked-on' : ''}" type="button" data-w-lock="${day.key}" title="鎖定呢日唔好轉">
+                ${isLocked ? '🔒 已鎖定' : '📌 鎖定'}
+              </button>
+              <button class="w-ctrl-btn" type="button" data-w-reroll="${day.key}" title="只換呢一日">
+                🎲 換呢日
+              </button>
+              <button class="w-ctrl-btn use-today" type="button" data-w-use="${day.key}" title="套用到今日晚餐清單">
+                📥 用喺今日
+              </button>
+            </div>
+          </div>
+
+          ${wedBannerHtml}
+
+          <div class="week-dish-rows">
+            ${dishIds.map((id, idx) => {
+              const dish = getDishById(id);
+              const meta = getDishWeeklyMeta(dish);
+              const wedPack = getWedPackBadgeForDay(day.key, dish);
+              const cat = getCategoryInfo(dish.category);
+              const thumbHtml = dish.image
+                ? `<img class="week-dish-thumb" src="${escapeHtml(dish.image)}" alt="" />`
+                : `<div class="selected-thumb-placeholder">${cat.icon}</div>`;
+              return `
+                <div class="week-dish-row">
+                  ${thumbHtml}
+                  <div class="week-dish-meta">
+                    <strong>
+                      <span>${escapeHtml(dish.zh)}</span>
+                      ${wedPack ? `<span class="pork-pack-chip">🏷️ ${escapeHtml(wedPack.tagZh)}</span>` : ''}
+                      ${meta.protein === 'fish' ? '<span class="fish-kid-chip">🐟 BB魚</span>' : ''}
+                    </strong>
+                    <small>${escapeHtml(dish.en)}</small>
+                  </div>
+                  <div class="week-dish-actions no-print">
+                    <button class="w-ctrl-btn" type="button" data-w-swap="${day.key}:${idx}">🔀 換</button>
+                    <button class="remove-item-btn" type="button" data-w-del="${day.key}:${idx}" aria-label="移除">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join('') || '<p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0;">未有菜式，按下面「加菜」揀選</p>'}
+          </div>
+
+          <button class="week-add-dish-btn no-print" type="button" data-w-add="${day.key}">
+            ＋ 為${day.zh}加多一款菜式 · Add dish to ${day.en}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ===== Fast Swap / Add Dish Picker for Weekly Plan =====
+  const SWAP_TABS = [
+    { id: 'all', label: '全部 All' },
+    { id: 'kid', label: '👶 啱三歲BB' },
+    { id: 'fish', label: '🐟 魚類 Fish' },
+    { id: 'chicken', label: '🍗 雞肉 Chicken' },
+    { id: 'pork', label: '🥩 豬肉 Pork' },
+    { id: 'veg-egg', label: '🥬 菜／蛋豆腐' },
+    { id: 'soup', label: '🍲 湯水 Soup' }
+  ];
+
+  function openWeeklySwapModal(dayKey, dishIdx) {
+    const dayObj = WEEKDAYS.find(d => d.key === dayKey);
+    let defaultFilter = 'all';
+
+    if (dishIdx !== null && state.weeklyDays && state.weeklyDays[dayKey]) {
+      const currentDish = getDishById(state.weeklyDays[dayKey][dishIdx]);
+      if (currentDish) {
+        const meta = getDishWeeklyMeta(currentDish);
+        if (meta.protein === 'fish') defaultFilter = 'fish';
+        else if (meta.protein === 'chicken') defaultFilter = 'chicken';
+        else if (meta.protein === 'pork') defaultFilter = 'pork';
+        else if (currentDish.category === 'soup') defaultFilter = 'soup';
+        else if (currentDish.category === 'veg' || currentDish.category === 'egg-tofu') defaultFilter = 'veg-egg';
+        els.weeklySwapTitle.textContent = `🔀 替換${dayObj.zh}「${currentDish.zh}」`;
+      }
+    } else {
+      els.weeklySwapTitle.textContent = `＋ 為${dayObj.zh}加入菜式 · Add Dish`;
+    }
+
+    state.swapContext = { dayKey, dishIdx, filter: defaultFilter, search: '' };
+    els.swapSearchInput.value = '';
+    renderSwapModal();
+    openModal('weeklySwapModal');
+  }
+
+  function renderSwapModal() {
+    if (!state.swapContext) return;
+    const { dayKey, filter, search } = state.swapContext;
+
+    els.swapFilterTabs.innerHTML = SWAP_TABS.map(t => `
+      <button class="swap-tab ${filter === t.id ? 'active' : ''}" type="button" data-swap-tab="${t.id}">
+        ${t.label}
+      </button>
+    `).join('');
+
+    const usedInWeek = new Set();
+    WEEKDAYS.forEach(d => {
+      (state.weeklyDays[d.key] || []).forEach(id => usedInWeek.add(id));
+    });
+
+    const q = search.trim().toLowerCase();
+    const candidates = getAllDishes().filter(dish => {
+      const meta = getDishWeeklyMeta(dish);
+      if (filter === 'kid' && !meta.kidFriendly) return false;
+      if (filter === 'fish' && meta.protein !== 'fish') return false;
+      if (filter === 'chicken' && meta.protein !== 'chicken') return false;
+      if (filter === 'pork' && meta.protein !== 'pork') return false;
+      if (filter === 'veg-egg' && dish.category !== 'veg' && dish.category !== 'egg-tofu') return false;
+      if (filter === 'soup' && dish.category !== 'soup') return false;
+      if (q && !`${dish.zh} ${dish.en}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    els.swapDishList.innerHTML = candidates.map(dish => {
+      const inWeek = usedInWeek.has(dish.id);
+      const wedPack = getWedPackBadgeForDay(dayKey, dish);
+      const cat = getCategoryInfo(dish.category);
+      const thumb = dish.image
+        ? `<img class="week-dish-thumb" src="${escapeHtml(dish.image)}" alt="" />`
+        : `<div class="selected-thumb-placeholder">${cat.icon}</div>`;
+      return `
+        <button class="swap-dish-option ${inWeek ? 'already-week' : ''}" type="button" data-swap-pick="${escapeHtml(dish.id)}">
+          ${thumb}
+          <div class="week-dish-meta">
+            <strong>
+              <span>${escapeHtml(dish.zh)}</span>
+              ${wedPack ? `<span class="pork-pack-chip">${escapeHtml(wedPack.tagZh)}</span>` : ''}
+              ${isDishKidFriendly(dish) ? '<span class="fish-kid-chip">👶 啱BB</span>' : ''}
+            </strong>
+            <small>${escapeHtml(dish.en)}${inWeek ? ' · (本週已選)' : ''}</small>
+          </div>
+        </button>
+      `;
+    }).join('') || '<p style="text-align:center;color:var(--text-muted);font-size:0.84rem;padding:20px;">搵唔到相關菜式</p>';
+  }
+
+  function buildWeeklyBilingualMessage() {
+    if (!state.weeklyDays) generateWeeklyPlan(false);
+    const mission = window.WED_ROYAL_PORK_MISSION;
+    const lines = [
+      `📅 米令的一週晚餐餐單（星期一至五）`,
+      `Weekly Dinner Plan (Mon–Fri)`,
+      `👨‍👩‍👧 人數 People: ${state.people} 位 / ${state.people} pax`
+    ];
+
+    if (state.weeklyPrefs.wedRoyalPork && mission) {
+      lines.push(``);
+      lines.push(`【⭐ 星期三朝早特別採購 Wednesday Morning Pork Buy】`);
+      lines.push(`⏰ ${mission.timeZh}`);
+      lines.push(`   (${mission.timeEn})`);
+      mission.packs.forEach(p => {
+        lines.push(`☐ ${p.zh} (${p.en})`);
+      });
+    }
+
+    WEEKDAYS.forEach(day => {
+      const dishes = (state.weeklyDays[day.key] || []).map(getDishById).filter(Boolean);
+      lines.push(``);
+      lines.push(`【${day.zh} ${day.en}】`);
+      dishes.forEach((d, idx) => {
+        const wedPack = getWedPackBadgeForDay(day.key, d);
+        const tag = wedPack ? ` [${wedPack.tagZh} / ${wedPack.tagEn}]` : '';
+        lines.push(`${idx + 1}. ${d.zh} — ${d.en}${tag}`);
+      });
+    });
+
+    lines.push(``);
+    lines.push(`唔該晒！Thank you! 🙏`);
+    return lines.join('\n');
+  }
+
+  function openWeeklyModal() {
+    if (!state.weeklyDays) {
+      generateWeeklyPlan(false);
+    }
+    renderWeeklyModal();
+    openModal('weeklyModal');
   }
 
   // ===== Quick Combo Generator =====
@@ -1541,11 +1948,137 @@
       btn.addEventListener('click', () => applyQuickCombo(btn.dataset.combo));
     });
 
+    // Weekly Mon-Fri Plan button & modal events
+    els.btnWeeklyPlan.addEventListener('click', openWeeklyModal);
+
+    els.btnRegenerateWeek.addEventListener('click', () => {
+      generateWeeklyPlan(true);
+      renderWeeklyModal();
+      showToast('✨ 已重新生成一週餐單（已鎖定日子保留）！');
+    });
+
+    document.querySelectorAll('[data-wpref]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.wpref;
+        state.weeklyPrefs[key] = !state.weeklyPrefs[key];
+        generateWeeklyPlan(true);
+        renderWeeklyModal();
+      });
+    });
+
+    els.weeklyDaysList.addEventListener('click', (e) => {
+      const lockBtn = e.target.closest('[data-w-lock]');
+      if (lockBtn) {
+        const dayKey = lockBtn.dataset.wLock;
+        state.weeklyLocks[dayKey] = !state.weeklyLocks[dayKey];
+        saveWeeklyPlan();
+        renderWeeklyModal();
+        return;
+      }
+
+      const rerollBtn = e.target.closest('[data-w-reroll]');
+      if (rerollBtn) {
+        rerollSingleDay(rerollBtn.dataset.wReroll);
+        return;
+      }
+
+      const useBtn = e.target.closest('[data-w-use]');
+      if (useBtn) {
+        const dayKey = useBtn.dataset.wUse;
+        const dishIds = (state.weeklyDays[dayKey] || []).filter(id => Boolean(getDishById(id)));
+        state.selectedIds = [...dishIds];
+        saveDraft();
+        renderDishGrid();
+        renderSidebar();
+        closeModal('weeklyModal');
+        const dayObj = WEEKDAYS.find(d => d.key === dayKey);
+        showToast(`📥 已將${dayObj ? dayObj.zh : ''}餐單載入今日清單！`);
+        return;
+      }
+
+      const swapBtn = e.target.closest('[data-w-swap]');
+      if (swapBtn) {
+        const [dayKey, idxStr] = swapBtn.dataset.wSwap.split(':');
+        openWeeklySwapModal(dayKey, parseInt(idxStr, 10));
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-w-del]');
+      if (delBtn) {
+        const [dayKey, idxStr] = delBtn.dataset.wDel.split(':');
+        const idx = parseInt(idxStr, 10);
+        if (state.weeklyDays[dayKey]) {
+          state.weeklyDays[dayKey].splice(idx, 1);
+          saveWeeklyPlan();
+          renderWeeklyModal();
+        }
+        return;
+      }
+
+      const addBtn = e.target.closest('[data-w-add]');
+      if (addBtn) {
+        openWeeklySwapModal(addBtn.dataset.wAdd, null);
+      }
+    });
+
+    // Fast Swap / Add modal events
+    els.swapFilterTabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-swap-tab]');
+      if (!tab || !state.swapContext) return;
+      state.swapContext.filter = tab.dataset.swapTab;
+      renderSwapModal();
+    });
+
+    els.swapSearchInput.addEventListener('input', (e) => {
+      if (!state.swapContext) return;
+      state.swapContext.search = e.target.value;
+      renderSwapModal();
+    });
+
+    els.swapDishList.addEventListener('click', (e) => {
+      const opt = e.target.closest('[data-swap-pick]');
+      if (!opt || !state.swapContext) return;
+      const dishId = opt.dataset.swapPick;
+      const { dayKey, dishIdx } = state.swapContext;
+      if (!state.weeklyDays[dayKey]) state.weeklyDays[dayKey] = [];
+      if (dishIdx === null) {
+        if (!state.weeklyDays[dayKey].includes(dishId)) {
+          state.weeklyDays[dayKey].push(dishId);
+        }
+      } else {
+        state.weeklyDays[dayKey][dishIdx] = dishId;
+      }
+      saveWeeklyPlan();
+      closeModal('weeklySwapModal');
+      renderWeeklyModal();
+      const d = getDishById(dishId);
+      if (d) showToast(`✅ 已更新為「${d.zh}」`);
+    });
+
+    els.btnWeeklyCopy.addEventListener('click', () => {
+      copyTextHelper(buildWeeklyBilingualMessage(), '📋 已複製星期一至五一週餐單！');
+    });
+
+    els.btnWeeklyWhatsApp.addEventListener('click', () => {
+      const url = `https://wa.me/?text=${encodeURIComponent(buildWeeklyBilingualMessage())}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    els.btnWeeklyPrint.addEventListener('click', () => window.print());
+
     // Home daily menu filter
     els.btnToggleHomeFilter.addEventListener('click', () => {
       state.onlyHomeMenu = !state.onlyHomeMenu;
       els.btnToggleHomeFilter.classList.toggle('active', state.onlyHomeMenu);
       els.btnToggleHomeFilter.setAttribute('aria-pressed', String(state.onlyHomeMenu));
+      renderDishGrid();
+    });
+
+    // Kid-friendly filter
+    els.btnToggleKidFilter.addEventListener('click', () => {
+      state.onlyKidFriendly = !state.onlyKidFriendly;
+      els.btnToggleKidFilter.classList.toggle('active', state.onlyKidFriendly);
+      els.btnToggleKidFilter.setAttribute('aria-pressed', String(state.onlyKidFriendly));
       renderDishGrid();
     });
 
@@ -1568,9 +2101,11 @@
       state.category = 'all';
       state.search = '';
       state.onlyHomeMenu = false;
+      state.onlyKidFriendly = false;
       state.onlyFavorites = false;
       els.searchInput.value = '';
       els.btnToggleHomeFilter.classList.remove('active');
+      els.btnToggleKidFilter.classList.remove('active');
       els.btnToggleFavFilter.classList.remove('active');
       renderCategories();
       renderDishGrid();
@@ -2065,7 +2600,11 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['helperModal', 'detailModal', 'addDishModal', 'historyModal', 'themeModal', 'restockModal'].forEach(closeModal);
+        if (!els.weeklySwapModal.classList.contains('hidden')) {
+          closeModal('weeklySwapModal');
+          return;
+        }
+        ['helperModal', 'detailModal', 'addDishModal', 'historyModal', 'themeModal', 'restockModal', 'weeklyModal'].forEach(closeModal);
         closeMobileDrawer();
       }
     });

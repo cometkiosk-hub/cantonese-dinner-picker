@@ -98,6 +98,73 @@ window.RESTOCK_GROUPS = [
   }
 ];
 
+window.WED_ROYAL_PORK_MISSION = {
+  timeZh: '08:50 送完茶茶返學 → 09:00 到來來超級市場排隊買折上折新鮮豬肉',
+  timeEn: '08:50 Drop off Cha Cha at school → 09:00 Queue at Royal Supermarket for Wed discount fresh pork',
+  packs: [
+    { id: 'pork-chop', zh: '豬扒肉 × 2包', en: 'Pork chops × 2 packs', tagZh: '用星期三豬扒', tagEn: 'Wed Pork Chop' },
+    { id: 'pork-bone', zh: '西施骨 × 2包', en: 'Pork soup bones (Sai Si) × 2 packs', tagZh: '用星期三西施骨', tagEn: 'Wed Soup Bone' },
+    { id: 'pork-collar', zh: '梅頭瘦 × 2包', en: 'Pork collar / lean shoulder × 2 packs', tagZh: '用星期三梅頭瘦', tagEn: 'Wed Pork Collar' }
+  ]
+};
+
+window.DISH_WEEKLY_META = {
+  // Fish (BB must eat fish!)
+  'pan-fried-cod': { protein: 'fish', kidFriendly: true },
+  'sweet-corn-fish-fillet': { protein: 'fish', kidFriendly: true },
+  'tomato-fish-fillet': { protein: 'fish', kidFriendly: true },
+  'steamed-halibut': { protein: 'fish', kidFriendly: true },
+  'pan-fried-salmon': { protein: 'fish', kidFriendly: true },
+  'steamed-ma-yau': { protein: 'fish', kidFriendly: true },
+  'steamed-grass-carp-belly': { protein: 'fish', kidFriendly: true },
+  'steamed-fish': { protein: 'fish', kidFriendly: true },
+  'pan-fried-fish': { protein: 'fish', kidFriendly: false },
+
+  // Chicken (Expanded for 3-year-old!)
+  'chestnut-braised-chicken': { protein: 'chicken', kidFriendly: true },
+  'corn-diced-chicken': { protein: 'chicken', kidFriendly: true },
+  'pan-fried-chicken-thigh': { protein: 'chicken', kidFriendly: true },
+  'potato-braised-chicken': { protein: 'chicken', kidFriendly: true },
+  'steamed-mushroom-chicken': { protein: 'chicken', kidFriendly: true },
+  'lemon-shredded-chicken': { protein: 'chicken', kidFriendly: true },
+  'pan-fried-chicken-wings': { protein: 'chicken', kidFriendly: true },
+  'soy-sauce-chicken-wings': { protein: 'chicken', kidFriendly: true },
+
+  // Pork (Mapped to Wednesday Royal Supermarket packs!)
+  'pan-fried-pork-chop': { protein: 'pork', wedPack: 'pork-chop', kidFriendly: true },
+  'steamed-pork-patty': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'baked-char-siu': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'zucchini-pork-slices': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'broccoli-pork-slices': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'okra-pork-slices': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'steamed-pumpkin-pork': { protein: 'pork', wedPack: 'pork-collar', kidFriendly: true },
+  'spinach-minced-pork': { protein: 'veg', wedPack: 'pork-collar', kidFriendly: true },
+  'dumplings': { protein: 'pork', kidFriendly: true },
+  'roast-pork-char-siu': { protein: 'pork', kidFriendly: false },
+
+  // Soups (Mapped to Wednesday 西施骨!)
+  'carrot-pork-soup': { protein: 'soup', wedPack: 'pork-bone', kidFriendly: true },
+  'double-boiled-lean-pork-soup': { protein: 'soup', wedPack: 'pork-bone', kidFriendly: true },
+
+  // Rare Beef / Prawns / Clams
+  'beef-broccoli': { protein: 'beef', kidFriendly: false },
+  'choy-sum-beef': { protein: 'beef', kidFriendly: false },
+  'steamed-prawns': { protein: 'prawn', kidFriendly: true },
+  'prawn-scrambled-eggs': { protein: 'prawn', kidFriendly: true },
+  'black-bean-clams': { protein: 'shellfish', kidFriendly: false },
+
+  // Egg / Tofu & Veg
+  'okra-steamed-egg': { protein: 'egg-tofu', kidFriendly: true },
+  'dried-shrimp-steamed-egg': { protein: 'egg-tofu', kidFriendly: true },
+  'steamed-egg-custard': { protein: 'egg-tofu', kidFriendly: true },
+  'tomato-scrambled-eggs': { protein: 'egg-tofu', kidFriendly: true },
+  'braised-tofu': { protein: 'egg-tofu', kidFriendly: true },
+  'steamed-sweet-corn': { protein: 'veg', kidFriendly: true },
+  'stir-fried-shredded-potatoes': { protein: 'veg', kidFriendly: true },
+  'garlic-choy-sum': { protein: 'veg', kidFriendly: true },
+  'garlic-gai-lan': { protein: 'veg', kidFriendly: false }
+};
+
 window.DEFAULT_DISHES = [
   // ==========================================================
   // 🏠 屋企日常飯餸 EVERYDAY FAMILY MENU (22 Dishes)
@@ -748,6 +815,170 @@ window.DEFAULT_DISHES = [
       { zh: '豬骨／西施骨', en: 'Pork soup bones' },
       { zh: '蜜棗（2粒）', en: 'Candied dates (2 pcs)' },
       { zh: '粟米（可選）', en: 'Sweet corn (optional)' }
+    ]
+  },
+
+  // ==========================================================
+  // 👶 適合三歲BB：無骨／嫩滑魚類及雞肉菜式 TODDLER-FRIENDLY FISH & CHICKEN
+  // ==========================================================
+  {
+    id: 'pan-fried-cod',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'seafood',
+    zh: '香煎銀鱈魚',
+    en: 'Pan-Fried Silver Cod Steak',
+    image: 'images/pan-fried-cod.svg',
+    prepTime: '12 min',
+    methodZh: '煎',
+    methodEn: 'Pan-fry',
+    tipZh: '銀鱈魚印乾抹少許鹽，中小火煎至兩面金黃；幾乎無細骨，魚肉嫩滑富含 DHA，最啱三歲 BB！',
+    tipEn: 'Pat dry, pinch of salt, pan-fry until golden. Soft buttery texture with almost no tiny bones — ideal for toddlers.',
+    ingredients: [
+      { zh: '銀鱈魚扒', en: 'Silver cod / black cod steak' },
+      { zh: '檸檬（可選）', en: 'Lemon (optional)' },
+      { zh: '鹽', en: 'Salt' }
+    ]
+  },
+  {
+    id: 'sweet-corn-fish-fillet',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'seafood',
+    zh: '粟米魚柳',
+    en: 'Pan-Fried Fish Fillet with Sweet Corn Sauce',
+    image: 'images/sweet-corn-fish-fillet.svg',
+    prepTime: '15 min',
+    methodZh: '煎／煮',
+    methodEn: 'Pan-fry & Simmer',
+    tipZh: '無骨龍脷柳／石斑柳切細件煎熟，淋上甜粟米蓉蛋花汁，香甜零骨，三歲小朋友撈飯最愛！',
+    tipEn: 'Pan-fry bite-sized boneless fish fillets and top with mild creamy sweet corn & egg sauce — toddler favorite over rice.',
+    ingredients: [
+      { zh: '無骨魚柳（龍脷柳／石斑柳）', en: 'Boneless fish fillet (sole / garoupa)' },
+      { zh: '粟米蓉／甜粟米粒', en: 'Creamed / sweet corn' },
+      { zh: '雞蛋（1隻）', en: 'Egg (1 pc)' },
+      { zh: '生粉', en: 'Cornstarch' }
+    ]
+  },
+  {
+    id: 'tomato-fish-fillet',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'seafood',
+    zh: '番茄煮魚柳',
+    en: 'Tomato Simmered Boneless Fish Fillet',
+    image: 'images/tomato-fish-fillet.svg',
+    prepTime: '15 min',
+    methodZh: '煮',
+    methodEn: 'Simmer',
+    tipZh: '番茄煮軟出自然甜汁，放入無骨魚柳輕煮至熟，酸甜開胃又完全無骨。',
+    tipEn: 'Simmer ripe tomatoes into a naturally sweet sauce, gently poach boneless fish pieces until tender.',
+    ingredients: [
+      { zh: '無骨魚柳（龍脷柳／鯛魚柳）', en: 'Boneless fish fillet (sole / sea bream)' },
+      { zh: '番茄（2個）', en: 'Tomatoes (2 pcs)' },
+      { zh: '蒜頭', en: 'Garlic' },
+      { zh: '蔥花', en: 'Scallions' }
+    ]
+  },
+  {
+    id: 'steamed-halibut',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'seafood',
+    zh: '清蒸比目魚／龍脷柳',
+    en: 'Steamed Halibut / Sole Fillet',
+    image: 'images/steamed-halibut.svg',
+    prepTime: '12 min',
+    methodZh: '蒸',
+    methodEn: 'Steam',
+    tipZh: '比目魚扒或龍脷柳洗淨鋪薑絲，大火蒸 6-8 分鐘即熟，雪白嫩滑、無幼骨好易食。',
+    tipEn: 'Steam boneless halibut or sole fillet with ginger shreds for 6–8 mins, finish with scallions & light soy.',
+    ingredients: [
+      { zh: '比目魚扒／龍脷柳', en: 'Halibut steak / Sole fillet' },
+      { zh: '薑絲', en: 'Shredded ginger' },
+      { zh: '蔥絲', en: 'Shredded scallions' },
+      { zh: '蒸魚豉油', en: 'Steamed fish soy sauce' }
+    ]
+  },
+  {
+    id: 'chestnut-braised-chicken',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '栗子燜雞',
+    en: 'Braised Boneless Chicken with Chestnuts',
+    image: 'images/chestnut-braised-chicken.svg',
+    prepTime: '30 min',
+    methodZh: '燜',
+    methodEn: 'Braise',
+    tipZh: '用去骨雞脾肉切粒同去殼栗子燜至軟糯入味，清甜唔辣，三歲 BB 咬得輕鬆。',
+    tipEn: 'Braise boneless chicken thigh chunks with shelled chestnuts until tender and mildly sweet.',
+    ingredients: [
+      { zh: '去骨雞脾肉', en: 'Boneless chicken thighs' },
+      { zh: '去殼栗子肉', en: 'Shelled chestnuts' },
+      { zh: '薑片', en: 'Ginger slices' },
+      { zh: '蠔油', en: 'Oyster sauce' },
+      { zh: '蔥段', en: 'Scallions' }
+    ]
+  },
+  {
+    id: 'corn-diced-chicken',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '粟米雞粒',
+    en: 'Stir-Fried Diced Chicken with Sweet Corn',
+    image: 'images/corn-diced-chicken.svg',
+    prepTime: '15 min',
+    methodZh: '炒',
+    methodEn: 'Stir-fry',
+    tipZh: '雞脾肉／雞柳切細粒醃嫩，與甜粟米粒及紅蘿蔔粒同炒，方便三歲小朋友用匙羹自己食。',
+    tipEn: 'Stir-fry tender bite-sized chicken cubes with sweet corn kernels and soft diced carrots — easy to spoon for toddlers.',
+    ingredients: [
+      { zh: '去骨雞脾肉／雞柳', en: 'Chicken thigh / tenderloin' },
+      { zh: '甜粟米粒', en: 'Sweet corn kernels' },
+      { zh: '紅蘿蔔粒', en: 'Diced carrot' },
+      { zh: '蒜頭', en: 'Garlic' }
+    ]
+  },
+  {
+    id: 'pan-fried-chicken-thigh',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '香煎雞扒（切條）',
+    en: 'Pan-Fried Boneless Chicken Thigh Strips',
+    image: 'images/pan-fried-chicken-thigh.svg',
+    prepTime: '18 min',
+    methodZh: '煎',
+    methodEn: 'Pan-fry',
+    tipZh: '去骨雞脾扒醃好煎至皮脆肉嫩，切細條方便小朋友拎住食或夾飯。',
+    tipEn: 'Marinate boneless chicken thigh steak, pan-fry skin-side crispy and juicy inside, slice into kid-friendly strips.',
+    ingredients: [
+      { zh: '去骨雞脾扒', en: 'Boneless chicken thigh steak' },
+      { zh: '蒜頭', en: 'Garlic' },
+      { zh: '豉油', en: 'Soy sauce' },
+      { zh: '蜜糖／糖（少許）', en: 'Honey / pinch of sugar' }
+    ]
+  },
+  {
+    id: 'potato-braised-chicken',
+    homeMenu: true,
+    kidFriendly: true,
+    category: 'meat',
+    zh: '薯仔燜雞',
+    en: 'Braised Chicken with Soft Potatoes',
+    image: 'images/potato-braised-chicken.svg',
+    prepTime: '28 min',
+    methodZh: '燜',
+    methodEn: 'Braise',
+    tipZh: '去骨雞脾肉與薯仔、紅蘿蔔同燜至軟腍，少油少鹽，薯仔吸晒雞汁撈飯一流！',
+    tipEn: 'Braise boneless chicken thigh with potatoes and carrots until melt-in-mouth soft — great for mixing with rice.',
+    ingredients: [
+      { zh: '去骨雞脾肉', en: 'Boneless chicken thighs' },
+      { zh: '薯仔（2個）', en: 'Potatoes (2 pcs)' },
+      { zh: '紅蘿蔔', en: 'Carrots' },
+      { zh: '蠔油', en: 'Oyster sauce' }
     ]
   }
 ];

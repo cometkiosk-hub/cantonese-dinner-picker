@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <!-- Animated Starfield & Shooting-Star Cursor Trail Canvases -->
@@ -64,6 +64,9 @@
           </div>
         </div>
         <div class="combo-buttons">
+          <button id="btnWeeklyPlan" class="chip-action chip-weekly" type="button">
+            <span>📅 一週餐單（一至五）</span><small>Weekly Plan</small>
+          </button>
           <button class="chip-action" type="button" data-combo="3-1">
             <span>三餸一湯</span><small>3 Dishes + Soup</small>
           </button>
@@ -75,6 +78,9 @@
           </button>
           <button id="btnToggleHomeFilter" class="chip-action chip-home" type="button" aria-pressed="false">
             <span>🏠 屋企常食</span><small>My Daily Menu</small>
+          </button>
+          <button id="btnToggleKidFilter" class="chip-action chip-kid" type="button" aria-pressed="false">
+            <span>👶 啱三歲BB</span><small>Kid-Friendly</small>
           </button>
           <button id="btnToggleFavFilter" class="chip-action chip-fav" type="button" aria-pressed="false">
             <span>❤️ 最愛</span><small>Favorites</small>
@@ -475,10 +481,68 @@
     </div>
   </div>
 
+  <!-- Modal 7: Mon-Fri Weekly Dinner Menu Planner -->
+  <div id="weeklyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="weeklyModalTitle">
+    <div class="modal-backdrop" data-close-modal="weeklyModal"></div>
+    <div class="modal-sheet modal-lg weekly-sheet">
+      <div class="modal-header no-print">
+        <div>
+          <h2 id="weeklyModalTitle">📅 一週餐單（星期一至五）· Weekly Menu (Mon–Fri)</h2>
+          <p class="modal-sub">專為茶茶同屋企設計：配合星期三來來超市買豬肉折上折＋日日有魚，隨時微調每道菜</p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnRegenerateWeek" class="btn btn-primary btn-sm" type="button">✨ 一鍵重新生成</button>
+          <button class="icon-btn" type="button" data-close-modal="weeklyModal" aria-label="關閉">✕</button>
+        </div>
+      </div>
+
+      <div class="weekly-modal-body">
+        <!-- Smart Rules Toggles -->
+        <div class="weekly-prefs-bar no-print">
+          <button id="prefDailyFish" class="w-pref-chip active" type="button" data-wpref="dailyFish">🐟 日日有魚 Daily Fish</button>
+          <button id="prefWedPork" class="w-pref-chip active" type="button" data-wpref="wedRoyalPork">🛒 星期三來來買豬肉 Wed Pork</button>
+          <button id="prefIncludeSoup" class="w-pref-chip active" type="button" data-wpref="includeSoup">🍲 星期三五西施骨湯 Soup</button>
+          <button id="prefBeefPrawn" class="w-pref-chip" type="button" data-wpref="allowBeefPrawn">🐮 今週加一次牛／蝦 Beef/Prawn</button>
+        </div>
+
+        <!-- 5 Days List -->
+        <div id="weeklyDaysList" class="weekly-days-list">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="weekly-footer no-print">
+          <button id="btnWeeklyCopy" class="btn btn-outline btn-sm" type="button">📋 複製一週餐單 Copy</button>
+          <button id="btnWeeklyPrint" class="btn btn-secondary btn-sm" type="button">🖨️ 列印 Print</button>
+          <button id="btnWeeklyWhatsApp" class="btn btn-whatsapp btn-sm" type="button">💬 WhatsApp 發送一週餐單</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Fast Dish Swap / Add Picker for Weekly Plan -->
+  <div id="weeklySwapModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="weeklySwapTitle" style="z-index:75;">
+    <div class="modal-backdrop" data-close-modal="weeklySwapModal"></div>
+    <div class="modal-sheet modal-md">
+      <div class="modal-header">
+        <div>
+          <h2 id="weeklySwapTitle">🔀 揀選替換菜式 · Pick a Dish</h2>
+          <p id="weeklySwapSub" class="modal-sub">點擊任何菜式即時套用 · Tap any dish to apply</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="weeklySwapModal" aria-label="關閉">✕</button>
+      </div>
+      <div class="swap-modal-body">
+        <div id="swapFilterTabs" class="swap-filter-tabs"></div>
+        <input id="swapSearchInput" class="custom-note-input" type="search" placeholder="搜尋菜式 Search dish..." style="margin-bottom:10px;" />
+        <div id="swapDishList" class="swap-dish-list"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="dishes.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="dishes.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
