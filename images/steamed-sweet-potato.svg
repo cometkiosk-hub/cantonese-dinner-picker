@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <circle cx="400" cy="306" r="230" fill="url(#plateGrad)" stroke="#E3DBD0" stroke-width="4"/>
+    <circle cx="400" cy="306" r="182" fill="none" stroke="#EFE8DF" stroke-width="3"/>
+  </g>
+
+  <!-- Sweet potato chunks with purple-red skin and golden-orange flesh -->
+  <g>
+    <g transform="translate(274 238) rotate(-14)">
+      <rect width="128" height="68" rx="22" fill="#9E3A54"/>
+      <rect x="8" y="8" width="112" height="52" rx="16" fill="#F4A825"/>
+      <ellipse cx="64" cy="34" rx="42" ry="18" fill="#FBC64A" opacity="0.65"/>
+    </g>
+    <g transform="translate(416 248) rotate(18)">
+      <rect width="128" height="68" rx="22" fill="#9E3A54"/>
+      <rect x="8" y="8" width="112" height="52" rx="16" fill="#F29E1D"/>
+      <ellipse cx="64" cy="34" rx="42" ry="18" fill="#FBC64A" opacity="0.65"/>
+    </g>
+    <g transform="translate(324 324) rotate(-4)">
+      <rect width="142" height="72" rx="22" fill="#9E3A54"/>
+      <rect x="8" y="8" width="126" height="56" rx="16" fill="#F4A825"/>
+      <ellipse cx="71" cy="36" rx="46" ry="20" fill="#FBC64A" opacity="0.65"/>
+    </g>
+  </g>
+</svg>

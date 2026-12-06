@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD8C0"/>
+      <stop offset="50%" stop-color="#DFC7A7"/>
+      <stop offset="100%" stop-color="#D2B48E"/>
+    </linearGradient>
+    <radialGradient id="plateGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F6F2EC"/>
+      <stop offset="100%" stop-color="#E6DFD5"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A3E24" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g opacity="0.14" stroke="#8C6239" stroke-width="2" fill="none">
+    <path d="M0 95 Q400 80 800 100"/>
+    <path d="M0 210 Q400 225 800 205"/>
+    <path d="M0 360 Q400 345 800 368"/>
+    <path d="M0 495 Q400 510 800 490"/>
+  </g>
+
+  <g opacity="0.88" transform="rotate(-12 690 480)">
+    <rect x="652" y="210" width="12" height="340" rx="5" fill="#6E472B"/>
+    <rect x="676" y="215" width="12" height="335" rx="5" fill="#7D5233"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <circle cx="400" cy="306" r="230" fill="url(#plateGrad)" stroke="#E3DBD0" stroke-width="4"/>
+    <circle cx="400" cy="306" r="182" fill="none" stroke="#EFE8DF" stroke-width="3"/>
+  </g>
+
+  <!-- Red, yellow, green bell pepper squares -->
+  <g>
+    <rect x="292" y="252" width="44" height="36" rx="10" fill="#D93B2B" transform="rotate(-14 314 270)"/>
+    <rect x="448" y="254" width="44" height="36" rx="10" fill="#F2BE22" transform="rotate(18 470 272)"/>
+    <rect x="464" y="330" width="44" height="36" rx="10" fill="#3B8D46" transform="rotate(-18 486 348)"/>
+    <rect x="296" y="334" width="44" height="36" rx="10" fill="#F2BE22" transform="rotate(14 318 352)"/>
+    <rect x="386" y="356" width="44" height="34" rx="10" fill="#D93B2B" transform="rotate(-6 408 373)"/>
+    <rect x="378" y="238" width="44" height="34" rx="10" fill="#3B8D46" transform="rotate(12 400 255)"/>
+  </g>
+  <!-- Tender diced chicken -->
+  <g fill="#E6C192" stroke="#C29560" stroke-width="2.5">
+    <rect x="342" y="276" width="46" height="38" rx="12" transform="rotate(-8 365 295)"/>
+    <rect x="412" y="286" width="46" height="38" rx="12" transform="rotate(16 435 305)"/>
+    <rect x="348" y="322" width="46" height="38" rx="12" transform="rotate(10 371 341)"/>
+    <rect x="416" y="328" width="44" height="36" rx="12" transform="rotate(-14 438 346)"/>
+  </g>
+</svg>
